@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+*.log
+*.bak
+*.bak_*
+.DS_Store
+Thumbs.db
+/vendor/

@@ -1,0 +1,8 @@
+.env
+.env.*
+.git
+tests/
+docs/
+database/
+Dockerfile
+*.log
