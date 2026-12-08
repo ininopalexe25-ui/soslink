@@ -59,25 +59,27 @@ foreach (glob(APP_PATH . '/Helpers/*.php') ?: [] as $helper) {
     require $helper;
 }
 
-$isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
-    || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
-    || getenv('VERCEL') !== false;
+if (PHP_SAPI !== 'cli') {
+    $isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+        || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https'
+        || getenv('VERCEL') !== false;
 
-session_set_cookie_params([
-    'lifetime' => 0,
-    'path' => '/',
-    'domain' => '',
-    'secure' => $isHttps,
-    'httponly' => true,
-    'samesite' => 'Lax',
-]);
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'domain' => '',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
 
-$useDbSession = getenv('VERCEL') !== false
-    || strtolower((string) (getenv('SESSION_DRIVER') ?: '')) === 'database';
-if ($useDbSession && PHP_SAPI !== 'cli' && session_status() === PHP_SESSION_NONE) {
-    session_set_save_handler(new \App\Core\DbSessionHandler(), true);
-}
+    $useDbSession = getenv('VERCEL') !== false
+        || strtolower((string) (getenv('SESSION_DRIVER') ?: '')) === 'database';
+    if ($useDbSession && session_status() === PHP_SESSION_NONE) {
+        session_set_save_handler(new \App\Core\DbSessionHandler(), true);
+    }
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
 }

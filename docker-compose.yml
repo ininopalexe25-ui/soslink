@@ -1,0 +1,13 @@
+services:
+  soslink:
+    build: .
+    ports:
+      - "8000:8080"
+    env_file:
+      - .env
+    environment:
+      - PORT=8080
+      - APP_ENV=local
+    volumes:
+      - .:/var/www/html
+    restart: unless-stopped

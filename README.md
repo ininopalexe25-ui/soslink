@@ -1,35 +1,55 @@
 # SOSLINK
 
-Platform web informasi dan pelaporan bantuan darurat berbasis **PHP Native 8.4 + MySQL/MariaDB**,
-dibangun sebagai proyek pembelajaran dengan tiga peran: **Guest**, **User**, dan **Admin**.
+Platform web informasi dan pelaporan bantuan darurat berbasis **PHP Native 8.4 + Supabase (PostgreSQL 15+)** *(tetap kompatibel dengan MySQL/MariaDB lokal)*, dibangun dengan tiga peran: **Guest**, **User**, dan **Admin**.
 
 > **Help Is Just One Tap Away.**
 
-## Mulai cepat
+🌐 **Live Production (Vercel):** `https://soslink-eta.vercel.app`
 
-```powershell
-# 1. Pastikan MariaDB berjalan
-& 'C:\xampp\mysql\bin\mysqld.exe' --defaults-file='C:\xampp\mysql\bin\my.ini'
+---
 
-# 2. Import database (sekali)
-& 'C:\xampp\mysql\bin\mysql.exe' -u root -h 127.0.0.1 -P 3306 -e "SOURCE C:/Users/Hp/SOSLINK/database/schema.sql; SOURCE C:/Users/Hp/SOSLINK/database/seed.sql; SOURCE C:/Users/Hp/SOSLINK/database/demo_seed.sql;"
+## Mulai Cepat (Linux / Windows / macOS)
 
-# 3. Jalankan aplikasi dengan PHP 8.4
-& 'C:\php\php.exe' -c 'C:\Users\Hp\SOSLINK\config\php.ini' -S 127.0.0.1:8000 -t 'C:\Users\Hp\SOSLINK\public'
+### 1. Ambil dari GitHub
+```bash
+git clone https://github.com/ininopalexe25-ui/soslink.git
+cd soslink
 ```
 
-Buka **http://127.0.0.1:8000/index.php?route=home**
+### 2. Jalankan (otomatis cek PHP, `.env`, dan koneksi Supabase)
+- **Linux / macOS:**
+  ```bash
+  bash scripts/setup.sh
+  ```
+- **Windows (PowerShell):**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+  ```
+- **Tanpa install PHP (Docker):**
+  ```bash
+  cp .env.example .env   # isi DATABASE_URL Supabase
+  docker compose up --build
+  ```
 
-Masuk sebagai **User** dengan email + password: `user@soslink.local` / `user123`.
-Masuk sebagai **Admin** lewat `?route=login/admin` dengan password `admin123` saja
-(identitas admin ditentukan konfigurasi server). `database/demo_seed.sql` adalah seed opsional
-yang idempotent: dapat dijalankan ulang tanpa membuat duplikat. Data di dalamnya diberi penanda
-`DEMO` dan hanya ilustrasi, bukan data resmi.
+Buka **http://127.0.0.1:8000**
 
-Panduan lengkap ada di [`docs/JALANKAN.md`](docs/JALANKAN.md), rancangan di
-[`docs/RANCANGAN_SOSLINK.md`](docs/RANCANGAN_SOSLINK.md).
+---
 
-## Enam struktur data
+## Panduan Terkait
+- **Pindah atau lanjutkan proyek di laptop lain:** [`docs/PINDAH_LAPTOP.md`](docs/PINDAH_LAPTOP.md)
+- **Migrasi Supabase & panduan hosting:** [`docs/DEPLOY_SUPABASE.md`](docs/DEPLOY_SUPABASE.md)
+- **Rancangan sistem & struktur data:** [`docs/RANCANGAN_SOSLINK.md`](docs/RANCANGAN_SOSLINK.md)
+- **Aturan pengembangan & desain:** [`AGENTS.md`](AGENTS.md)
+
+---
+
+## Akun Uji Awal
+- **User:** `user@soslink.local` / `user123`
+- **Admin:** masuk lewat `?route=login/admin` dengan password `admin123` *(segera ubah setelah dipakai publik)*
+
+---
+
+## Enam Struktur Data
 
 | Struktur | Digunakan untuk |
 |---|---|
@@ -40,25 +60,20 @@ Panduan lengkap ada di [`docs/JALANKAN.md`](docs/JALANKAN.md), rancangan di
 | Tree | Hierarki kategori & wilayah |
 | Graph | Rute terpendek Dijkstra / BFS |
 
-## Pengujian
+---
 
-```powershell
-# Uji struktur data
-& 'C:\php\php.exe' -c 'C:\Users\Hp\SOSLINK\config\php.ini' 'C:\Users\Hp\SOSLINK\tests\data_structures\service_integration_test.php'
+## Pengujian Cepat
+```bash
+# Cek kesiapan lingkungan & koneksi Supabase/MariaDB
+php scripts/doctor.php
 
-# Uji alur HTTP lengkap (Guest -> Admin)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\Users\Hp\SOSLINK\tests\http_integration.ps1'
+# Uji integrasi 6 struktur data dengan database aktif
+php tests/data_structures/service_integration_test.php
 
-# Uji CRUD admin (kategori, wilayah, lokasi, graph, user, settings)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\Users\Hp\SOSLINK\tests\http_admin_crud.ps1'
-
-# Uji penerimaan akhir (login, register, logout, demo data, dan tampilan operasional)
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\Users\Hp\SOSLINK\tests\http_final_acceptance.ps1'
+# Cek integritas encoding UTF-8 di seluruh tabel
+php tests/check_encoding.php
 ```
 
 ## Catatan
-
-- Nomor darurat yang ditampilkan adalah informasi publik umum, **bukan integrasi resmi**.
-- Data berpenanda `DEMO` (fasilitas, lokasi, wilayah, pengguna, dan laporan) hanya untuk demonstrasi.
-- `seed.sql` tidak mengisi laporan; laporan ilustrasi hanya masuk lewat `demo_seed.sql`.
-- Dibuat untuk keperluan pembelajaran.
+- Nomor darurat publik (`119`, `113`, `110`, `134`) ditampilkan sebagai informasi statis, **bukan integrasi resmi dengan instansi**.
+- Data berpenanda `DEMO` (`is_demo = 1`) terpisah dari data operasional.
