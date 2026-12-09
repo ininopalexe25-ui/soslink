@@ -54,7 +54,7 @@ $routeNow = (string) ($currentRoute ?? 'home');
                                    href="<?= url('login') ?>" <?= $routeNow === 'login' ? 'aria-current="page"' : '' ?>>Login</a>
                             </li>
                             <li class="nav-item nav-item-cta">
-                                <a class="btn btn-sm btn-soslink-primary" href="<?= url('register') ?>">Register</a>
+                                <a class="btn btn-sm btn-soslink-outline" href="<?= url('register') ?>">Daftar</a>
                             </li>
                         <?php else: ?>
                             <li class="nav-item nav-item-cta">

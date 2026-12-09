@@ -129,51 +129,48 @@ $legendColors = [
     </div>
 
     <div class="col-lg-4 d-flex flex-column gap-4">
-        <!-- Aksi Cepat -->
+        <!-- Aksi Cepat (Clean Architectural Hairline Ledger) -->
         <div class="admin-card mb-0" data-animate-scroll>
-            <div class="admin-card-title">Aksi Cepat</div>
-            <div class="quick-actions-grid">
-                <a class="quick-action-tile quick-action-tile--emergency" href="<?= url('report') ?>">
-                    <span class="quick-action-icon"><i class="bi bi-send-fill" aria-hidden="true"></i></span>
+            <div class="admin-card-title mb-2">Aksi Cepat</div>
+            <div class="action-ledger">
+                <a class="action-ledger-row is-urgent" href="<?= url('report') ?>">
                     <div>
-                        <div class="fw-700 small">Lapor Darurat Baru</div>
-                        <div class="text-muted" style="font-size:.75rem">Kirim kejadian dengan GPS &amp; peta</div>
+                        <div class="action-ledger-title">Lapor Darurat Baru</div>
+                        <div class="action-ledger-sub">Kirim kejadian dengan GPS &amp; peta</div>
                     </div>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                 </a>
-                <a class="quick-action-tile" href="<?= url('map') ?>">
-                    <span class="quick-action-icon"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+                <a class="action-ledger-row" href="<?= url('map') ?>">
                     <div>
-                        <div class="fw-700 small">Peta &amp; Rute Fasilitas</div>
-                        <div class="text-muted" style="font-size:.75rem">Cek titik terdekat dari posisi Anda</div>
+                        <div class="action-ledger-title">Peta &amp; Rute Fasilitas</div>
+                        <div class="action-ledger-sub">Hitung rute terdekat dari posisi Anda</div>
                     </div>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                 </a>
-                <a class="quick-action-tile" href="<?= url('report/track') ?>">
-                    <span class="quick-action-icon"><i class="bi bi-search" aria-hidden="true"></i></span>
+                <a class="action-ledger-row" href="<?= url('report/track') ?>">
                     <div>
-                        <div class="fw-700 small">Lacak Kode Laporan</div>
-                        <div class="text-muted" style="font-size:.75rem">Pantau progres dengan kode lacak</div>
+                        <div class="action-ledger-title">Lacak Kode Laporan</div>
+                        <div class="action-ledger-sub">Pantau progres dengan kode lacak</div>
                     </div>
+                    <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
                 </a>
             </div>
         </div>
 
-        <!-- Ringkasan Data Pribadi -->
-        <div class="admin-card mb-0" data-animate-scroll>
-            <div class="admin-card-title">Data Pribadi Anda</div>
-            <div class="mini-stat-grid">
-                <a class="mini-stat-card" href="<?= url('user/saved') ?>">
-                    <span class="mini-stat-num stat-value"><?= (int) $savedCount ?></span>
-                    <span class="mini-stat-lbl">Tempat tersimpan</span>
-                </a>
-                <a class="mini-stat-card" href="<?= url('user/favorites') ?>">
-                    <span class="mini-stat-num stat-value"><?= (int) $favoriteCount ?></span>
-                    <span class="mini-stat-lbl">Layanan favorit</span>
-                </a>
-                <a class="mini-stat-card" href="<?= url('user/contacts') ?>">
-                    <span class="mini-stat-num stat-value"><?= (int) $contactCount ?></span>
-                    <span class="mini-stat-lbl">Kontak darurat</span>
-                </a>
-            </div>
+        <!-- Ringkasan Data Pribadi (Unified 3-Column Strip) -->
+        <div class="kpi-mini-strip" data-animate-scroll>
+            <a class="kpi-mini-cell" href="<?= url('user/saved') ?>">
+                <span class="kpi-mini-num font-mono stat-value"><?= (int) $savedCount ?></span>
+                <span class="kpi-mini-lbl">Tempat</span>
+            </a>
+            <a class="kpi-mini-cell" href="<?= url('user/favorites') ?>">
+                <span class="kpi-mini-num font-mono stat-value"><?= (int) $favoriteCount ?></span>
+                <span class="kpi-mini-lbl">Favorit</span>
+            </a>
+            <a class="kpi-mini-cell" href="<?= url('user/contacts') ?>">
+                <span class="kpi-mini-num font-mono stat-value"><?= (int) $contactCount ?></span>
+                <span class="kpi-mini-lbl">Kontak</span>
+            </a>
         </div>
 
         <!-- Nomor Darurat Ringkas -->

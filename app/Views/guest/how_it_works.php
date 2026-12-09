@@ -1,41 +1,43 @@
-<div class="container py-4 py-lg-5">
-    <div class="mb-5" data-animate>
+<div class="container py-5">
+    <header class="editorial-page-head mb-5" data-animate>
         <div class="section-kicker">Panduan penggunaan</div>
-        <h1 class="section-title mb-2">Cara Kerja SOSLINK</h1>
-        <p class="lead-muted mb-0">
-            Empat tahapan sederhana untuk mengakses informasi darurat dan menyampaikan laporan kejadian dengan jelas.
+        <h1 class="editorial-page-title mb-2">Cara Kerja SOSLINK</h1>
+        <p class="editorial-page-lead mb-0">
+            Empat tahapan langsung untuk mengakses bantuan darurat dan memantau laporan kejadian dengan jelas.
         </p>
-    </div>
+    </header>
 
-    <div class="process-band">
+    <div class="dispatch-ledger mb-5">
         <?php
         $steps = [
-            ['01', 'bi-telephone-fill', 'Pilih layanan', 'Buka halaman Layanan Darurat, lalu filter berdasarkan kategori dan wilayah. Nomor publik dapat langsung dipanggil tanpa login.', true],
-            ['02', 'bi-box-arrow-in-right', 'Masuk ke akun', 'Gunakan Login untuk akun yang sudah terdaftar, atau buat akun baru untuk menyimpan data pribadi.', false],
-            ['03', 'bi-geo-alt-fill', 'Cek peta & isi laporan', 'Lihat titik fasilitas terdekat, hitung jalur rute, lalu kirim laporan lengkap beserta titik koordinat kejadian.', false],
-            ['04', 'bi-clipboard2-check', 'Simpan kode lacak', 'Setelah laporan masuk antrean, simpan kode lacak yang tampil untuk memantau setiap perubahan status.', false],
+            ['01', 'PANGGIL', 'Pilih layanan darurat', 'Buka direktori Layanan Darurat dan filter berdasarkan kategori atau wilayah. Nomor publik dapat dihubungi tanpa login.'],
+            ['02', 'MASUK', 'Akses akun pribadi', 'Masuk dengan akun terdaftar atau buat akun baru untuk membuka peta fasilitas, pelaporan, dan kontak pribadi.'],
+            ['03', 'PETAKAN', 'Cek rute & kirim laporan', 'Temukan fasilitas terdekat, hitung rute tercepat dari posisi GPS, lalu kirim laporan lengkap beserta titik kejadian.'],
+            ['04', 'PANTAU', 'Lacak dengan satu kode', 'Simpan kode lacak yang terbit otomatis untuk memantau setiap tahapan penanganan hingga selesai.'],
         ];
-        foreach ($steps as [$num, $icon, $cardTitle, $text, $featured]): ?>
-            <div class="process-card <?= $featured ? 'process-card--featured' : '' ?>" data-animate-scroll>
-                <div class="process-head">
-                    <span class="process-index">LANGKAH <?= $num ?></span>
-                    <span class="process-icon"><i class="bi <?= $icon ?>" aria-hidden="true"></i></span>
+        foreach ($steps as [$num, $tag, $stepTitle, $text]): ?>
+            <article class="dispatch-step">
+                <div class="dispatch-step-top">
+                    <span class="dispatch-step-num font-mono"><?= $num ?></span>
+                    <span class="dispatch-step-tag font-mono"><?= $tag ?></span>
                 </div>
-                <h3><?= e($cardTitle) ?></h3>
+                <h3><?= e($stepTitle) ?></h3>
                 <p><?= e($text) ?></p>
-            </div>
+            </article>
         <?php endforeach; ?>
     </div>
 
-    <div class="cta-band mt-5" data-animate-scroll>
-        <div class="cta-band-inner d-flex justify-content-between align-items-center flex-wrap gap-3">
-            <div>
-                <h2 class="h4 fw-800 text-white mb-1">Siap mulai menggunakan SOSLINK?</h2>
-                <p class="lead-muted small mb-0">Masuk sekarang untuk membuka peta interaktif dan fitur pelaporan.</p>
-            </div>
-            <a class="btn btn-soslink" href="<?= url('login') ?>">
-                <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Masuk untuk Memulai
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pt-4 border-top">
+        <div>
+            <div class="fw-600 mb-1">Siap menggunakan SOSLINK?</div>
+            <div class="small text-muted">Masuk sekarang untuk membuka peta fasilitas dan fitur pelaporan bertahap.</div>
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-soslink btn-sm" href="<?= url('login') ?>">
+                <span>Masuk Akun</span>
+                <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
             </a>
+            <a class="btn btn-soslink-outline btn-sm" href="<?= url('services') ?>">Buka Direktori</a>
         </div>
     </div>
 </div>

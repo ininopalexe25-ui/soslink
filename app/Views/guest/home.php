@@ -266,13 +266,10 @@
                 <p class="lead-muted mb-4">
                     SOSLINK menyatukan nomor layanan publik, titik fasilitas pada peta, serta pencatatan laporan warga agar informasi penting langsung terbaca dalam situasi mendesak.
                 </p>
-                <div class="about-goal">
-                    <div class="about-goal-kicker">Tujuan utama</div>
-                    <p class="mb-0">
-                        Mempercepat akses informasi darurat bagi masyarakat, mempermudah pelaporan dengan kode lacak yang jelas, dan menjaga urutan penanganan berdasarkan urgensi.
-                    </p>
-                </div>
-                <a class="btn btn-soslink-outline mt-4" href="<?= url('about') ?>">
+                <blockquote class="editorial-pull mb-4">
+                    Mempercepat akses informasi darurat bagi masyarakat, mempermudah pelaporan dengan kode lacak yang jelas, dan menjaga urutan penanganan berdasarkan urgensi.
+                </blockquote>
+                <a class="btn btn-soslink-outline" href="<?= url('about') ?>">
                     <span>Pelajari arsitektur layanan</span>
                     <i class="bi bi-arrow-right" aria-hidden="true"></i>
                 </a>

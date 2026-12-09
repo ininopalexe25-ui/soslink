@@ -18,57 +18,47 @@ $statusOrder = ['new', 'queued', 'in_progress', 'resolved', 'rejected'];
     </div>
 </div>
 
-<div class="row g-3 mb-4">
+<div class="kpi-strip mb-4" data-animate-scroll>
     <?php
     $cards = [
         [
+            'idx' => '01',
             'label' => 'Menunggu diproses',
             'value' => $waiting,
-            'icon' => 'bi-hourglass-split',
-            'tone' => '',
             'href' => url('admin/reports', ['status' => 'queued']),
-            'hint' => 'Lihat antrean',
+            'hint' => 'Antrean',
         ],
         [
+            'idx' => '02',
             'label' => 'Sedang diproses',
             'value' => $processing,
-            'icon' => 'bi-gear',
-            'tone' => 'navy',
             'href' => url('admin/reports', ['status' => 'in_progress']),
-            'hint' => 'Lihat progres',
+            'hint' => 'Progres',
         ],
         [
-            'label' => 'Laporan baru',
+            'idx' => '03',
+            'label' => 'Total laporan',
             'value' => $totalReports,
-            'icon' => 'bi-file-earmark-plus',
-            'tone' => '',
             'href' => url('admin/reports', ['sort' => 'latest']),
-            'hint' => 'Lihat terbaru',
+            'hint' => 'Terbaru',
         ],
         [
+            'idx' => '04',
             'label' => 'Pengguna terdaftar',
             'value' => $totalUsers,
-            'icon' => 'bi-people',
-            'tone' => 'navy',
             'href' => url('admin/users', ['role' => 'user']),
-            'hint' => 'Kelola User',
+            'hint' => 'Kelola',
         ],
     ];
     foreach ($cards as $card): ?>
-        <div class="col-6 col-lg-3" data-animate-scroll>
-            <a class="stat-card-link" href="<?= e($card['href']) ?>" aria-label="<?= e($card['label']) ?>: <?= (int) $card['value'] ?>. <?= e($card['hint']) ?>">
-                <div class="stat-card stat-card-clickable">
-                    <div class="d-flex justify-content-between align-items-start gap-2">
-                        <div>
-                            <div class="stat-value"><?= (int) $card['value'] ?></div>
-                            <div class="stat-label"><?= e($card['label']) ?></div>
-                        </div>
-                        <div class="stat-icon <?= $card['tone'] === 'navy' ? 'navy' : '' ?>"><i class="bi <?= e($card['icon']) ?>" aria-hidden="true"></i></div>
-                    </div>
-                    <div class="stat-open"><i class="bi bi-arrow-up-right" aria-hidden="true"></i><span><?= e($card['hint']) ?></span></div>
-                </div>
-            </a>
-        </div>
+        <a class="kpi-cell" href="<?= e($card['href']) ?>" aria-label="<?= e($card['label']) ?>: <?= (int) $card['value'] ?>. <?= e($card['hint']) ?>">
+            <div class="kpi-cell-top">
+                <span class="kpi-cell-idx font-mono"><?= e($card['idx']) ?></span>
+                <span class="kpi-cell-hint"><?= e($card['hint']) ?> <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+            </div>
+            <div class="kpi-cell-val font-mono stat-value"><?= (int) $card['value'] ?></div>
+            <div class="kpi-cell-lbl"><?= e($card['label']) ?></div>
+        </a>
     <?php endforeach; ?>
 </div>
 

@@ -44,13 +44,13 @@ $isAppShell = !empty($isAdmin) || !empty($isUserApp);
 
                 <div>
                     <div class="footer-heading">Nomor Darurat Publik</div>
-                    <div class="footer-contacts-grid">
+                    <div class="footer-tel-list">
                         <?php foreach ($footerContacts as $contact): ?>
-                            <a class="footer-tel-chip"
+                            <a class="footer-tel-row"
                                href="tel:<?= e(preg_replace('/[^0-9+]/', '', $contact['phone'])) ?>"
                                aria-label="<?= e($contact['name']) ?> — <?= e($contact['phone']) ?>">
-                                <span class="footer-tel-num"><?= e($contact['phone']) ?></span>
                                 <span class="footer-tel-name"><?= e($contact['name']) ?></span>
+                                <span class="footer-tel-num font-mono"><?= e($contact['phone']) ?></span>
                             </a>
                         <?php endforeach; ?>
                     </div>
