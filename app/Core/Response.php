@@ -29,7 +29,7 @@ final class Response
         header('Content-Type: text/html; charset=utf-8');
         echo '<!doctype html><html lang="id"><meta charset="utf-8">'
             . '<title>SOSLINK — Error ' . $status . '</title>'
-            . '<body style="font-family:Inter,Arial,sans-serif;background:#F5F6F7;color:#24364B;padding:3rem">'
+            . '<body style="font-family:Geist,system-ui,-apple-system,sans-serif;background:#F6F5F1;color:#111318;padding:3rem">'
             . '<h1 style="color:#B93840">' . $status . '</h1><p>' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . '</p>'
             . '<a href="index.php?route=home">Kembali ke beranda</a></body></html>';
         exit;

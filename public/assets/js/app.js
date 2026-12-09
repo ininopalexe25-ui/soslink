@@ -489,7 +489,7 @@
 
     function initCountUp() {
         if (!motionAllowed()) return;
-        var nodes = document.querySelectorAll('.stat-value, .hero-metric-value, [data-count-to]');
+        var nodes = document.querySelectorAll('.stat-value, .hero-metric-value, .hero-ledger-val[data-count-to], [data-count-to]');
         if (!nodes.length) return;
 
         function animateValue(el, target) {
@@ -1412,7 +1412,7 @@
 
     function initCharts() {
         if (!window.Chart) return;
-        Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+        Chart.defaults.font.family = "'Geist', system-ui, sans-serif";
         var c = readThemeChartColors();
 
         document.querySelectorAll('[data-chart-data]').forEach(function (canvas) {
@@ -1535,18 +1535,25 @@
         var motionSelect = document.querySelector('[data-motion-select]');
         var transitionTimer = null;
 
-        var THEME_ORDER = ['light', 'amber', 'dark', 'ocean', 'emerald', 'contrast'];
+        var LEGACY_MAP = {
+            light: 'daylight',
+            amber: 'daylight',
+            dark: 'obsidian',
+            contrast: 'obsidian',
+            ocean: 'navy',
+            emerald: 'forest'
+        };
+        var THEME_ORDER = ['daylight', 'obsidian', 'navy', 'forest'];
         var THEME_META = {
-            light:    { bs: 'light', label: 'Terang',         icon: 'bi-sun-fill',             dot: '#2878D4' },
-            amber:    { bs: 'light', label: 'Hangat',         icon: 'bi-brightness-alt-high-fill', dot: '#C4681F' },
-            dark:     { bs: 'dark',  label: 'Gelap Navy',     icon: 'bi-moon-stars-fill',      dot: '#4A93E6' },
-            ocean:    { bs: 'dark',  label: 'Samudra',        icon: 'bi-water',                dot: '#29C7DC' },
-            emerald:  { bs: 'dark',  label: 'Hijau Medis',    icon: 'bi-heart-pulse-fill',     dot: '#2CD194' },
-            contrast: { bs: 'dark',  label: 'Kontras Tinggi', icon: 'bi-circle-half',          dot: '#38BDF8' }
+            daylight: { bs: 'light', label: 'Daylight',      icon: 'bi-sun-fill',        dot: '#1D4ED8' },
+            obsidian: { bs: 'dark',  label: 'Obsidian',      icon: 'bi-moon-stars-fill', dot: '#E11D48' },
+            navy:     { bs: 'dark',  label: 'Midnight Navy', icon: 'bi-compass-fill',    dot: '#38BDF8' },
+            forest:   { bs: 'dark',  label: 'Deep Forest',   icon: 'bi-tree-fill',       dot: '#10B981' }
         };
 
         function applyTheme(theme, animate) {
-            if (!THEME_META[theme]) theme = 'light';
+            theme = LEGACY_MAP[theme] || theme;
+            if (!THEME_META[theme]) theme = 'daylight';
             var meta = THEME_META[theme];
 
             if (animate) {
@@ -1602,16 +1609,16 @@
             window.dispatchEvent(new CustomEvent('soslink:motionchange', { detail: { mode: mode } }));
         }
 
-        var savedTheme = 'light';
+        var savedTheme = 'daylight';
         var savedMotion = 'smooth';
-        try { savedTheme = localStorage.getItem('soslink.theme') || 'light'; } catch (e) {}
+        try { savedTheme = localStorage.getItem('soslink.theme') || 'daylight'; } catch (e) {}
         try { savedMotion = localStorage.getItem('soslink.motion') || (reducedMedia.matches ? 'reduced' : 'smooth'); } catch (e) {}
         applyTheme(savedTheme, false);
         applyMotion(savedMotion);
 
         themeSetBtns.forEach(function (btn) {
             btn.addEventListener('click', function () {
-                var targetTheme = btn.getAttribute('data-theme-set') || 'light';
+                var targetTheme = btn.getAttribute('data-theme-set') || 'daylight';
                 applyTheme(targetTheme, true);
             });
         });
@@ -1619,7 +1626,7 @@
         themeCycleBtns.forEach(function (btn) {
             btn.addEventListener('click', function (event) {
                 event.stopPropagation();
-                var current = root.getAttribute('data-theme') || 'light';
+                var current = root.getAttribute('data-theme') || 'daylight';
                 var idx = THEME_ORDER.indexOf(current);
                 var next = THEME_ORDER[(idx + 1) % THEME_ORDER.length];
                 applyTheme(next, true);

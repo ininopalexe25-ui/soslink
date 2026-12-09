@@ -73,93 +73,81 @@ $routeNow = (string) ($currentRoute ?? 'home');
                 <div class="dropdown theme-picker-dropdown">
                     <button class="btn btn-theme-picker" type="button"
                             data-bs-toggle="dropdown" data-bs-auto-close="true"
-                            aria-expanded="false" aria-label="Pilih mode tema" title="Pilih mode tema">
+                            aria-expanded="false" aria-label="Choose theme" title="Choose theme">
                         <span class="theme-active-dot" data-theme-dot aria-hidden="true"></span>
                         <i class="bi bi-sun-fill" data-theme-icon aria-hidden="true"></i>
-                        <span class="theme-picker-label" data-theme-label>Terang</span>
+                        <span class="theme-picker-label" data-theme-label>Daylight</span>
                         <i class="bi bi-chevron-down theme-picker-caret" aria-hidden="true"></i>
                     </button>
-                    <div class="dropdown-menu dropdown-menu-end theme-picker-menu" role="menu" aria-label="Pilihan mode tampilan">
+                    <div class="dropdown-menu dropdown-menu-end theme-picker-menu" role="menu" aria-label="Theme selection">
                         <div class="theme-picker-head">
                             <div>
-                                <div class="theme-picker-title">Mode Tampilan</div>
-                                <div class="theme-picker-sub">6 pilihan suasana warna</div>
+                                <div class="theme-picker-title">Appearance</div>
+                                <div class="theme-picker-sub">4 signature atmospheres</div>
                             </div>
                             <button class="btn-theme-cycle" type="button" data-theme-toggle
-                                    aria-label="Ganti tema berikutnya" title="Ganti tema berikutnya">
+                                    aria-label="Switch to next theme" title="Next theme">
                                 <i class="bi bi-arrow-repeat" aria-hidden="true"></i>
                             </button>
                         </div>
                         <div class="theme-option-list">
-                            <button class="theme-option" type="button" data-theme-set="light" role="menuitemradio" aria-checked="true">
+                            <button class="theme-option" type="button" data-theme-set="daylight" role="menuitemradio" aria-checked="true">
                                 <span class="theme-swatches" aria-hidden="true">
-                                    <span style="background:#F4F7FA"></span>
-                                    <span style="background:#2878D4"></span>
-                                    <span style="background:#E34B4B"></span>
+                                    <span style="background:#F6F5F1"></span>
+                                    <span style="background:#1D4ED8"></span>
+                                    <span style="background:#D92D20"></span>
                                 </span>
                                 <span class="theme-option-copy">
-                                    <span class="theme-option-name">Terang</span>
-                                    <span class="theme-option-desc">Cerah &amp; Bersih</span>
+                                    <span class="theme-option-row">
+                                        <span class="theme-option-name">Daylight</span>
+                                        <span class="theme-option-tag">Topographic</span>
+                                    </span>
+                                    <span class="theme-option-desc">Warm drafting paper &amp; contour lines</span>
                                 </span>
                                 <i class="bi bi-check2 theme-option-check" aria-hidden="true"></i>
                             </button>
-                            <button class="theme-option" type="button" data-theme-set="amber" role="menuitemradio" aria-checked="false">
+                            <button class="theme-option" type="button" data-theme-set="obsidian" role="menuitemradio" aria-checked="false">
                                 <span class="theme-swatches" aria-hidden="true">
-                                    <span style="background:#FAF6EE"></span>
-                                    <span style="background:#C4681F"></span>
-                                    <span style="background:#D64040"></span>
+                                    <span style="background:#09090B"></span>
+                                    <span style="background:#E11D48"></span>
+                                    <span style="background:#F97316"></span>
                                 </span>
                                 <span class="theme-option-copy">
-                                    <span class="theme-option-name">Hangat</span>
-                                    <span class="theme-option-desc">Krem Nyaman</span>
+                                    <span class="theme-option-row">
+                                        <span class="theme-option-name">Obsidian</span>
+                                        <span class="theme-option-tag">Film Grain</span>
+                                    </span>
+                                    <span class="theme-option-desc">Smoked carbon &amp; crimson rim light</span>
                                 </span>
                                 <i class="bi bi-check2 theme-option-check" aria-hidden="true"></i>
                             </button>
-                            <button class="theme-option" type="button" data-theme-set="dark" role="menuitemradio" aria-checked="false">
+                            <button class="theme-option" type="button" data-theme-set="navy" role="menuitemradio" aria-checked="false">
                                 <span class="theme-swatches" aria-hidden="true">
-                                    <span style="background:#0B1522"></span>
-                                    <span style="background:#4A93E6"></span>
-                                    <span style="background:#F06464"></span>
-                                </span>
-                                <span class="theme-option-copy">
-                                    <span class="theme-option-name">Gelap Navy</span>
-                                    <span class="theme-option-desc">Pusat Komando</span>
-                                </span>
-                                <i class="bi bi-check2 theme-option-check" aria-hidden="true"></i>
-                            </button>
-                            <button class="theme-option" type="button" data-theme-set="ocean" role="menuitemradio" aria-checked="false">
-                                <span class="theme-swatches" aria-hidden="true">
-                                    <span style="background:#071923"></span>
-                                    <span style="background:#29C7DC"></span>
-                                    <span style="background:#FF6B6B"></span>
-                                </span>
-                                <span class="theme-option-copy">
-                                    <span class="theme-option-name">Samudra</span>
-                                    <span class="theme-option-desc">Biru Maritim</span>
-                                </span>
-                                <i class="bi bi-check2 theme-option-check" aria-hidden="true"></i>
-                            </button>
-                            <button class="theme-option" type="button" data-theme-set="emerald" role="menuitemradio" aria-checked="false">
-                                <span class="theme-swatches" aria-hidden="true">
-                                    <span style="background:#071712"></span>
-                                    <span style="background:#2CD194"></span>
-                                    <span style="background:#F86A6A"></span>
-                                </span>
-                                <span class="theme-option-copy">
-                                    <span class="theme-option-name">Hijau Medis</span>
-                                    <span class="theme-option-desc">Triase Malam</span>
-                                </span>
-                                <i class="bi bi-check2 theme-option-check" aria-hidden="true"></i>
-                            </button>
-                            <button class="theme-option" type="button" data-theme-set="contrast" role="menuitemradio" aria-checked="false">
-                                <span class="theme-swatches" aria-hidden="true">
-                                    <span style="background:#000000"></span>
+                                    <span style="background:#07101F"></span>
                                     <span style="background:#38BDF8"></span>
-                                    <span style="background:#FF5252"></span>
+                                    <span style="background:#F43F5E"></span>
                                 </span>
                                 <span class="theme-option-copy">
-                                    <span class="theme-option-name">Kontras Tinggi</span>
-                                    <span class="theme-option-desc">Taktis Tajam</span>
+                                    <span class="theme-option-row">
+                                        <span class="theme-option-name">Midnight Navy</span>
+                                        <span class="theme-option-tag">Signal Grid</span>
+                                    </span>
+                                    <span class="theme-option-desc">Command radar &amp; telemetry pulses</span>
+                                </span>
+                                <i class="bi bi-check2 theme-option-check" aria-hidden="true"></i>
+                            </button>
+                            <button class="theme-option" type="button" data-theme-set="forest" role="menuitemradio" aria-checked="false">
+                                <span class="theme-swatches" aria-hidden="true">
+                                    <span style="background:#05130E"></span>
+                                    <span style="background:#10B981"></span>
+                                    <span style="background:#34D399"></span>
+                                </span>
+                                <span class="theme-option-copy">
+                                    <span class="theme-option-row">
+                                        <span class="theme-option-name">Deep Forest</span>
+                                        <span class="theme-option-tag">Aurora</span>
+                                    </span>
+                                    <span class="theme-option-desc">Nocturnal pine &amp; emerald curtains</span>
                                 </span>
                                 <i class="bi bi-check2 theme-option-check" aria-hidden="true"></i>
                             </button>

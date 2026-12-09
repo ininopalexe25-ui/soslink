@@ -2,10 +2,12 @@
 $isAppShell = !empty($isAdmin) || !empty($isUserApp);
 ?>
 <!doctype html>
-<html lang="id" data-theme="light" data-bs-theme="light">
+<html lang="id" data-type="software" data-theme="daylight" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="page-type" content="software">
+    <meta name="site-kind" content="software">
     <meta name="description" content="SOSLINK — platform informasi dan pelaporan bantuan darurat.">
     <title><?= e($title) ?> — SOSLINK</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -14,10 +16,13 @@ $isAppShell = !empty($isAdmin) || !empty($isUserApp);
     <script>
     (function () {
         try {
-            var themes = ['light', 'amber', 'dark', 'ocean', 'emerald', 'contrast'];
-            var savedTheme = localStorage.getItem('soslink.theme') || 'light';
-            var t = themes.indexOf(savedTheme) !== -1 ? savedTheme : 'light';
-            var bsTheme = (t === 'light' || t === 'amber') ? 'light' : 'dark';
+            var legacyMap = { light: 'daylight', amber: 'daylight', dark: 'obsidian', contrast: 'obsidian', ocean: 'navy', emerald: 'forest' };
+            var themes = ['daylight', 'obsidian', 'navy', 'forest'];
+            var raw = localStorage.getItem('soslink.theme') || 'daylight';
+            var mapped = legacyMap[raw] || raw;
+            var t = themes.indexOf(mapped) !== -1 ? mapped : 'daylight';
+            if (t !== raw) { try { localStorage.setItem('soslink.theme', t); } catch (e) {} }
+            var bsTheme = (t === 'daylight') ? 'light' : 'dark';
             var m = localStorage.getItem('soslink.motion') || 'smooth';
             var allowed = ['smooth', 'dynamic', 'minimal', 'reduced'];
             if (allowed.indexOf(m) === -1) {
@@ -40,7 +45,7 @@ $isAppShell = !empty($isAdmin) || !empty($isUserApp);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
           integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <link rel="stylesheet" href="<?= asset('css/style.css') ?>">
@@ -95,5 +100,6 @@ $isAppShell = !empty($isAdmin) || !empty($isUserApp);
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="<?= asset('js/app.js') ?>"></script>
+<script type="module" src="<?= asset('js/theme-fx.js') ?>"></script>
 </body>
 </html>
