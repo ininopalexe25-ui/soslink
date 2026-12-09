@@ -199,7 +199,7 @@
         function scheduleNext(customDelay) {
             window.clearTimeout(timer);
             if (paused || !motionAllowed()) return;
-            var base = motionMode() === 'dynamic' ? 860 : 1120;
+            var base = motionMode() === 'dynamic' ? 740 : 1120;
             var wait = typeof customDelay === 'number' ? customDelay : (step === 3 ? base * 1.35 : base);
             timer = window.setTimeout(function () {
                 if (document.hidden || paused || !motionAllowed()) {
@@ -312,7 +312,7 @@
                 setStillFrame();
                 return;
             }
-            var cycleMs = motionMode() === 'dynamic' ? 2400 : 3200;
+            var cycleMs = motionMode() === 'dynamic' ? 2000 : 3200;
             var p = ((now - epoch) % cycleMs) / cycleMs;
 
             var litMap = {};
@@ -558,7 +558,7 @@
        3. Page Transition Bar
        ======================================================== */
     function initPageTransition() {
-        if (!motionAllowed() || !document.body) return;
+        if (!document.body) return;
 
         var bar = document.createElement('div');
         bar.className = 'sos-page-transition';
@@ -571,6 +571,7 @@
         });
 
         document.addEventListener('click', function (event) {
+            if (motionMode() === 'reduced' || reducedMedia.matches) return;
             if (event.defaultPrevented || event.button !== 0) return;
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             if (!event.target || !event.target.closest) return;
@@ -599,7 +600,8 @@
             event.preventDefault();
             bar.classList.add('is-active');
             document.body.classList.add('is-navigating');
-            window.setTimeout(function () { window.location.assign(url.href); }, 150);
+            var delay = motionMode() === 'dynamic' ? 100 : 150;
+            window.setTimeout(function () { window.location.assign(url.href); }, delay);
         });
     }
 
@@ -717,7 +719,8 @@
                 btn.addEventListener('click', function () {
                     listButtons.forEach(function (b) { b.classList.remove('is-active'); });
                     btn.classList.add('is-active');
-                    map.flyTo(position, Math.max(map.getZoom(), 15), { duration: motionAllowed() ? 0.65 : 0 });
+                    var flyDur = !motionAllowed() ? 0 : (motionMode() === 'dynamic' ? 0.42 : 0.68);
+                    map.flyTo(position, Math.max(map.getZoom(), 15), { duration: flyDur });
                     marker.openPopup();
                     renderMapDetail(item);
                 });
@@ -1593,7 +1596,14 @@
             }));
         }
 
-        function applyMotion(mode) {
+        var MOTION_DESC = {
+            smooth: 'Smooth — animasi halus & seimbang.',
+            dynamic: 'Dynamic — shader & transisi lebih cepat dan responsif.',
+            minimal: 'Minimal — shader latar diam hemat baterai, transisi ringan tetap aktif.',
+            reduced: 'Reduced — seluruh animasi dan transisi dimatikan.'
+        };
+
+        function applyMotion(mode, notify) {
             var allowed = ['smooth', 'dynamic', 'minimal', 'reduced'];
             if (allowed.indexOf(mode) === -1) mode = 'smooth';
             if (mode !== 'reduced' && reducedMedia.matches && !localStorage.getItem('soslink.motion')) {
@@ -1604,9 +1614,15 @@
             root.classList.toggle('sos-motion-dynamic', mode === 'dynamic');
             root.classList.toggle('sos-motion-minimal', mode === 'minimal');
             try { localStorage.setItem('soslink.motion', mode); } catch (e) {}
-            if (motionSelect) motionSelect.value = mode;
+            if (motionSelect) {
+                motionSelect.value = mode;
+                motionSelect.title = 'Mode animasi: ' + MOTION_DESC[mode];
+            }
             if (mode === 'reduced' || mode === 'minimal') showAllReveals();
             window.dispatchEvent(new CustomEvent('soslink:motionchange', { detail: { mode: mode } }));
+            if (notify && window.soslinkToast) {
+                window.soslinkToast('Mode animasi: ' + MOTION_DESC[mode], 'info', 2600);
+            }
         }
 
         var savedTheme = 'daylight';
@@ -1614,7 +1630,7 @@
         try { savedTheme = localStorage.getItem('soslink.theme') || 'daylight'; } catch (e) {}
         try { savedMotion = localStorage.getItem('soslink.motion') || (reducedMedia.matches ? 'reduced' : 'smooth'); } catch (e) {}
         applyTheme(savedTheme, false);
-        applyMotion(savedMotion);
+        applyMotion(savedMotion, false);
 
         themeSetBtns.forEach(function (btn) {
             btn.addEventListener('click', function () {
@@ -1634,7 +1650,7 @@
         });
 
         if (motionSelect) {
-            motionSelect.addEventListener('change', function () { applyMotion(motionSelect.value); });
+            motionSelect.addEventListener('change', function () { applyMotion(motionSelect.value, true); });
         }
 
         window.soslinkSetTheme = function (theme) { applyTheme(theme, true); };

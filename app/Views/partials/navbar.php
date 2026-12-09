@@ -156,7 +156,7 @@ $routeNow = (string) ($currentRoute ?? 'home');
                 </div>
                 <label class="motion-select-wrap">
                     <span class="visually-hidden">Mode animasi</span>
-                    <select class="motion-select" data-motion-select aria-label="Mode animasi" title="Mode animasi">
+                    <select class="motion-select" data-motion-select aria-label="Mode animasi" title="Mode animasi: Smooth, Dynamic, Minimal, atau Reduced">
                         <option value="smooth">Smooth</option>
                         <option value="dynamic">Dynamic</option>
                         <option value="minimal">Minimal</option>

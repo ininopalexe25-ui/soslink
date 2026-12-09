@@ -27,6 +27,11 @@ const THEME_FX = {
             calmX: 0.24,
             calmY: 0.50,
         },
+        dynamic: {
+            speed: 0.078,
+            opacity: 0.54,
+            tint: 0.82,
+        },
     },
     obsidian: {
         id: 'grain-gradient',
@@ -51,6 +56,12 @@ const THEME_FX = {
             calmX: 0.24,
             calmY: 0.52,
             grainMotion: 1,
+        },
+        dynamic: {
+            speed: 1.25,
+            warp: 0.78,
+            contrast: 0.72,
+            tint: 0.68,
         },
     },
     navy: {
@@ -78,6 +89,13 @@ const THEME_FX = {
             calmX: 0.24,
             calmY: 0.50,
         },
+        dynamic: {
+            pulses: 12,
+            speed: 295,
+            glow: 0.94,
+            trace: 0.85,
+            lineOpacity: 0.19,
+        },
     },
     forest: {
         id: 'aurora-curtains',
@@ -102,6 +120,12 @@ const THEME_FX = {
             calmX: 0.24,
             calmY: 0.56,
         },
+        dynamic: {
+            speed: 0.16,
+            waviness: 0.78,
+            intensity: 1.72,
+            rayDetail: 0.82,
+        },
     },
 };
 
@@ -115,14 +139,27 @@ if (host) {
     const pauseBtn = document.querySelector('[data-fx-pause]');
     const reducedMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+    function currentMotion() {
+        return document.documentElement.getAttribute('data-motion') || 'smooth';
+    }
+
     function motionAllowsFx() {
-        const m = document.documentElement.getAttribute('data-motion') || 'smooth';
+        const m = currentMotion();
         return m !== 'reduced' && m !== 'minimal' && !reducedMedia.matches;
     }
 
+    function paramsForMotion(themeKey) {
+        const cfg = THEME_FX[themeKey] || THEME_FX.daylight;
+        return currentMotion() === 'dynamic'
+            ? { ...cfg.params, ...(cfg.dynamic || {}) }
+            : { ...cfg.params };
+    }
+
     function syncPauseBtn() {
-        if (!pauseBtn) return;
         const paused = userPaused || !motionAllowsFx();
+        host.setAttribute('data-fx-mode', currentMotion());
+        host.setAttribute('data-fx-running', paused ? 'false' : 'true');
+        if (!pauseBtn) return;
         pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
         const icon = pauseBtn.querySelector('i');
         if (icon) icon.className = paused ? 'bi bi-play-fill' : 'bi bi-pause-fill';
@@ -130,12 +167,24 @@ if (host) {
         if (label) label.textContent = paused ? 'Play scene' : 'Pause scene';
     }
 
+    function syncMotionState() {
+        if (!activeController || !activeThemeKey) {
+            syncPauseBtn();
+            return;
+        }
+        const allowed = motionAllowsFx();
+        if (allowed && typeof activeController.set === 'function') {
+            try { activeController.set(paramsForMotion(activeThemeKey)); } catch (e) {}
+        }
+        if (userPaused || !allowed) activeController.pause?.();
+        else activeController.resume?.();
+        syncPauseBtn();
+    }
+
     async function mountForTheme(themeKey) {
         const key = THEME_FX[themeKey] ? themeKey : 'daylight';
         if (key === activeThemeKey && activeController) {
-            if (userPaused || !motionAllowsFx()) activeController.pause?.();
-            else activeController.resume?.();
-            syncPauseBtn();
+            syncMotionState();
             return;
         }
 
@@ -155,7 +204,7 @@ if (host) {
             const ctrl = await fx.mount(host, cfg.id, {
                 palette: cfg.palette,
                 seed: cfg.seed,
-                params: cfg.params,
+                params: paramsForMotion(key),
             });
             if (seq !== mountSeq) {
                 try { ctrl.destroy(); } catch (e) {}
@@ -192,10 +241,8 @@ if (host) {
     });
 
     window.addEventListener('soslink:motionchange', () => {
-        if (!activeController) return;
-        if (userPaused || !motionAllowsFx()) activeController.pause?.();
-        else activeController.resume?.();
-        syncPauseBtn();
+        if (motionAllowsFx()) userPaused = false;
+        syncMotionState();
     });
 
     const initialTheme = document.documentElement.getAttribute('data-theme') || 'daylight';

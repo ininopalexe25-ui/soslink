@@ -3553,10 +3553,24 @@ body.is-navigating main { opacity: .72; transition: opacity 160ms ease; }
     background: var(--c-success-soft) !important;
 }
 
-/* Motion preference modes */
+/* Motion preference modes (Smooth · Dynamic · Minimal · Reduced) */
+html[data-motion="dynamic"] {
+    --t-fast: 110ms cubic-bezier(.2, .9, .3, 1.15);
+    --t-base: 180ms cubic-bezier(.2, .9, .3, 1.12);
+    --t-slow: 300ms cubic-bezier(.2, .9, .3, 1.08);
+}
 html[data-motion="dynamic"] .process-card:hover,
 html[data-motion="dynamic"] .stat-card:hover,
-html[data-motion="dynamic"] .hero-app-row:hover { transform: translateY(-3px); }
+html[data-motion="dynamic"] .card-soslink:hover,
+html[data-motion="dynamic"] .hero-app-row:hover,
+html[data-motion="dynamic"] .dispatch-item:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+}
+html[data-motion="dynamic"] .btn-soslink:hover,
+html[data-motion="dynamic"] .btn-soslink-primary:hover {
+    transform: translateY(-2px) scale(1.015);
+}
 
 html[data-motion="minimal"] .map-live-dot,
 html[data-motion="minimal"] .timeline-step.is-current .step-num,
@@ -3571,8 +3585,22 @@ html[data-motion="reduced"] .word-highlight-statement strong .wh-word { color: v
 html[data-motion="minimal"] .process-card:hover,
 html[data-motion="minimal"] .stat-card:hover,
 html[data-motion="minimal"] .hero-app-row:hover,
-html[data-motion="minimal"] .card-soslink:hover { transform: none; }
+html[data-motion="minimal"] .dispatch-item:hover,
+html[data-motion="minimal"] .card-soslink:hover,
+html[data-motion="minimal"] .btn-soslink:hover,
+html[data-motion="minimal"] .btn-soslink-primary:hover,
+html[data-motion="minimal"] .btn-soslink-outline:hover { transform: none; }
+
+html[data-motion="reduced"] { scroll-behavior: auto !important; }
 html[data-motion="reduced"] .sos-page-transition { display: none !important; }
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+}
 
 @media (hover: none) {
     .process-card:hover, .stat-card:hover, .hero-app-row:hover, .card-soslink:hover,
