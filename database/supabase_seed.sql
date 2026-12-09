@@ -222,3 +222,63 @@ SELECT setval(pg_get_serial_sequence('graph_edges', 'id'), COALESCE(MAX(id), 1),
 SELECT setval(pg_get_serial_sequence('activity_logs', 'id'), COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM activity_logs;
 SELECT setval(pg_get_serial_sequence('activity_snapshots', 'id'), COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM activity_snapshots;
 SELECT setval(pg_get_serial_sequence('settings', 'id'), COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM settings;
+
+
+-- ============================================================
+-- Titik Lokasi & Jaringan Jalur Operasional Surabaya Selatan (idempotent)
+-- ============================================================
+INSERT INTO regions (id, parent_id, name, level, code, is_demo) VALUES
+(9,  NULL, 'Jawa Timur', 'provinsi',  'ID-JI',       0),
+(10, 9,    'Surabaya',   'kabupaten', 'ID-JI-SBY',   0),
+(11, 10,   'Gayungan',   'kecamatan', 'ID-JI-SBY-GY',0),
+(12, 11,   'Ketintang',  'kelurahan', 'ID-JI-SBY-KT',0),
+(13, 10,   'Jambangan',  'kecamatan', 'ID-JI-SBY-JB',0),
+(14, 13,   'Karah',      'kelurahan', 'ID-JI-SBY-KR',0)
+ON CONFLICT (id) DO NOTHING;
+
+SELECT setval(pg_get_serial_sequence('regions', 'id'), COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM regions;
+
+INSERT INTO locations (id, region_id, name, address, latitude, longitude, is_demo) VALUES
+(10, 10, 'RSI Surabaya Ahmad Yani',         'Jl. Ahmad Yani No. 2-4, Wonokromo, Surabaya',         -7.3061700, 112.7348900, 0),
+(11, 10, 'RSPAL dr. Ramelan Surabaya',      'Jl. Gadung No. 1, Jagir, Wonokromo, Surabaya',        -7.3095910, 112.7384000, 0),
+(12, 12, 'RS Bhayangkara Surabaya',         'Jl. Ahmad Yani No. 116, Ketintang, Gayungan, Surabaya',-7.3164000, 112.7327000, 0),
+(13, 11, 'Polsek Gayungan Surabaya',        'Jl. Gayungsari VI No. 18, Gayungan, Surabaya',        -7.3235000, 112.7278000, 0),
+(14, 11, 'Puskesmas Gayungan',              'Jl. Gayungsari Barat No. 124, Gayungan, Surabaya',    -7.3268000, 112.7225000, 0),
+(15, 13, 'Pos Pemadam Kebakaran Jambangan', 'Kawasan Jambangan-Karah, Surabaya Selatan',           -7.3189000, 112.7192000, 0)
+ON CONFLICT (id) DO NOTHING;
+
+SELECT setval(pg_get_serial_sequence('locations', 'id'), COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM locations;
+
+INSERT INTO graph_edges (from_location_id, to_location_id, distance_km, travel_minutes)
+SELECT v.a, v.b, v.km, v.m
+FROM (VALUES
+    (10, 11, 0.85, 4), (11, 10, 0.85, 4),
+    (10, 12, 1.35, 5), (12, 10, 1.35, 5),
+    (11, 12, 1.15, 5), (12, 11, 1.15, 5),
+    (12, 13, 1.10, 4), (13, 12, 1.10, 4),
+    (13, 14, 0.80, 3), (14, 13, 0.80, 3),
+    (14, 15, 1.05, 4), (15, 14, 1.05, 4),
+    (15, 12, 1.75, 6), (12, 15, 1.75, 6),
+    (15, 10, 2.45, 8), (10, 15, 2.45, 8),
+    (10, 14, 3.80, 11),(14, 10, 3.80, 11)
+) AS v(a, b, km, m)
+WHERE NOT EXISTS (
+    SELECT 1 FROM graph_edges g WHERE g.from_location_id = v.a AND g.to_location_id = v.b
+);
+
+INSERT INTO emergency_services (category_id, region_id, location_id, name, phone, description, address, is_official, is_active, is_demo, source_note)
+SELECT v.c, v.r, v.l, v.n, v.p, v.d, v.a, 1, 1, 0, 'Titik fasilitas operasional Surabaya Selatan; verifikasi langsung ke instansi setempat.'
+FROM (VALUES
+    (3, 10, 10, 'RSI Surabaya Ahmad Yani',         '(031) 8284505', 'IGD 24 jam & layanan rumah sakit umum Surabaya Selatan.',          'Jl. Ahmad Yani No. 2-4, Wonokromo, Surabaya'),
+    (3, 10, 11, 'RSPAL dr. Ramelan Surabaya',      '(031) 8438153', 'Rumah sakit rujukan utama & IGD gawat darurat 24 jam.',            'Jl. Gadung No. 1, Jagir, Wonokromo, Surabaya'),
+    (3, 12, 12, 'RS Bhayangkara Surabaya',         '(031) 8292227', 'Rumah sakit kepolisian & layanan IGD kawasan Ketintang-Gayungan.', 'Jl. Ahmad Yani No. 116, Ketintang, Gayungan, Surabaya'),
+    (8, 11, 13, 'Polsek Gayungan Surabaya',        '110',           'Pos layanan kepolisian & pengaduan keamanan wilayah Gayungan.',    'Jl. Gayungsari VI No. 18, Gayungan, Surabaya'),
+    (4, 11, 14, 'Puskesmas Gayungan',              '119',           'Fasilitas kesehatan tingkat pertama & pertolongan medis warga.',   'Jl. Gayungsari Barat No. 124, Gayungan, Surabaya'),
+    (6, 13, 15, 'Pos Pemadam Kebakaran Jambangan', '113',           'Unit respons cepat pemadaman kebakaran & penyelamatan.',           'Kawasan Jambangan-Karah, Surabaya Selatan')
+) AS v(c, r, l, n, p, d, a)
+WHERE NOT EXISTS (
+    SELECT 1 FROM emergency_services s WHERE s.name = v.n AND s.is_demo = 0
+);
+
+SELECT setval(pg_get_serial_sequence('graph_edges', 'id'), COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM graph_edges;
+SELECT setval(pg_get_serial_sequence('emergency_services', 'id'), COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM emergency_services;

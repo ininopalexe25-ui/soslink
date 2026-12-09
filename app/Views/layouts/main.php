@@ -50,6 +50,11 @@ $isAppShell = !empty($isAdmin) || !empty($isUserApp);
 </head>
 <body class="<?= $isAppShell ? 'has-app-shell' : 'is-public-page' ?>">
 
+<div class="site-ambient-bg" aria-hidden="true">
+    <div class="site-ambient-fx" data-ambient-fx></div>
+    <div class="site-ambient-veil"></div>
+</div>
+
 <?php require __DIR__ . '/../partials/navbar.php'; ?>
 
 <?php require __DIR__ . '/../partials/alert.php'; ?>

@@ -108,16 +108,16 @@ $routeNow = (string) ($currentRoute ?? 'home');
                             </button>
                             <button class="theme-option" type="button" data-theme-set="obsidian" role="menuitemradio" aria-checked="false">
                                 <span class="theme-swatches" aria-hidden="true">
-                                    <span style="background:#0C0B10"></span>
-                                    <span style="background:#F43F5E"></span>
-                                    <span style="background:#FB923C"></span>
+                                    <span style="background:#0A0A0D"></span>
+                                    <span style="background:#2A2730"></span>
+                                    <span style="background:#C83246"></span>
                                 </span>
                                 <span class="theme-option-copy">
                                     <span class="theme-option-row">
                                         <span class="theme-option-name">Obsidian</span>
-                                        <span class="theme-option-tag">Volcanic Rays</span>
+                                        <span class="theme-option-tag">Dark Silk</span>
                                     </span>
-                                    <span class="theme-option-desc">Dark slate, ember shafts &amp; warm motes</span>
+                                    <span class="theme-option-desc">Deep obsidian folds &amp; subtle crimson</span>
                                 </span>
                                 <i class="bi bi-check2 theme-option-check" aria-hidden="true"></i>
                             </button>

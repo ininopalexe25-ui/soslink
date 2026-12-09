@@ -72,13 +72,16 @@
                         <div class="small text-muted">Pencarian jalur tersedia setelah titik lokasi terverifikasi ditambahkan.</div>
                     </div>
                 <?php else: ?>
-                    <p class="text-muted small mb-3">Pilih titik asal dan tujuan untuk menghitung rute terbaik.</p>
+                    <p class="text-muted small mb-3">Pilih titik asal &amp; tujuan (atau klik pin di peta) untuk menggambar rute tercepat antar fasilitas.</p>
                     <form id="route-form" method="post" action="<?= url('map/route') ?>">
                         <?= $csrfField ?>
+                        <input type="hidden" id="route_start_lat" name="start_lat" value="">
+                        <input type="hidden" id="route_start_lng" name="start_lng" value="">
                         <div class="mb-2">
                             <label class="form-label" for="route_start">Dari</label>
                             <select class="form-select form-select-sm" id="route_start" name="start" required>
                                 <option value="">Pilih lokasi awal</option>
+                                <option value="gps" data-gps-option hidden>Posisi Saya (GPS)</option>
                                 <?php foreach ($locations as $location): ?>
                                     <option value="<?= (int) $location['id'] ?>"><?= e($location['name']) ?></option>
                                 <?php endforeach; ?>
@@ -100,9 +103,14 @@
                                 <option value="hops">Jumlah titik paling sedikit</option>
                             </select>
                         </div>
-                        <button class="btn btn-soslink btn-sm w-100" type="submit">
-                            <i class="bi bi-sign-turn-right me-1" aria-hidden="true"></i>Tampilkan Rute
-                        </button>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-soslink btn-sm flex-grow-1" type="submit">
+                                <i class="bi bi-sign-turn-right me-1" aria-hidden="true"></i>Tampilkan Rute
+                            </button>
+                            <button class="btn btn-soslink-outline btn-sm" type="button" data-route-clear hidden title="Hapus garis rute">
+                                <i class="bi bi-x-lg" aria-hidden="true"></i>
+                            </button>
+                        </div>
                     </form>
                     <div id="route-result" class="mt-3"></div>
                 <?php endif; ?>

@@ -50,10 +50,27 @@ final class GraphPathService
             }
         }
 
+        // Hitung total jarak dan estimasi menit sepanjang jalur yang ditemukan (berlaku untuk Dijkstra maupun BFS)
+        $edgeStmt = Database::connection()->prepare(
+            'SELECT distance_km, travel_minutes FROM graph_edges WHERE from_location_id = :a AND to_location_id = :b LIMIT 1'
+        );
+        $calcDistance = 0.0;
+        $totalMinutes = 0;
+        $pathIds = $result['path'];
+        for ($i = 0, $n = count($pathIds) - 1; $i < $n; $i++) {
+            $edgeStmt->execute([':a' => (int) $pathIds[$i], ':b' => (int) $pathIds[$i + 1]]);
+            $row = $edgeStmt->fetch();
+            if ($row !== false) {
+                $calcDistance += (float) $row['distance_km'];
+                $totalMinutes += (int) ($row['travel_minutes'] ?? 0);
+            }
+        }
+
         return [
             'path' => $result['path'],
             'locations' => $locations,
-            'distance' => $result['distance'] ?? null,
+            'distance' => $result['distance'] ?? ($calcDistance > 0 ? $calcDistance : null),
+            'travel_minutes' => $totalMinutes > 0 ? $totalMinutes : null,
             'hops' => $result['hops'] ?? (count($result['path']) - 1),
             'mode' => $mode,
         ];

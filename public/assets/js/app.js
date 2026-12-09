@@ -651,37 +651,105 @@
         return pulse;
     }
 
-    function drawRoutePolyline(map, coords) {
+    function drawRoutePolyline(map, coords, points) {
         if (!map || !window.L || !coords || !coords.length) return null;
         if (routeLayerGroup) {
             map.removeLayer(routeLayerGroup);
             routeLayerGroup = null;
         }
-        var casing = L.polyline(coords, { color: '#FFFFFF', weight: 7, opacity: 0.92, lineCap: 'round', lineJoin: 'round' });
-        var inner = L.polyline(coords, { color: '#2878D4', weight: 4, opacity: 0.96, lineCap: 'round', lineJoin: 'round' });
-        routeLayerGroup = L.layerGroup([casing, inner]).addTo(map);
+        var layers = [];
+        var hasGpsLead = Array.isArray(points) && points.length >= 2 && points[0] && points[0].is_gps;
+        if (hasGpsLead) {
+            layers.push(L.polyline([coords[0], coords[1]], {
+                color: '#10B981', weight: 4, opacity: 0.9, dashArray: '6 8', lineCap: 'round'
+            }));
+            if (coords.length > 2) {
+                var netCoords = coords.slice(1);
+                layers.push(L.polyline(netCoords, { color: '#FFFFFF', weight: 7, opacity: 0.92, lineCap: 'round', lineJoin: 'round' }));
+                layers.push(L.polyline(netCoords, { color: '#2878D4', weight: 4, opacity: 0.96, lineCap: 'round', lineJoin: 'round' }));
+            }
+        } else {
+            layers.push(L.polyline(coords, { color: '#FFFFFF', weight: 7, opacity: 0.92, lineCap: 'round', lineJoin: 'round' }));
+            layers.push(L.polyline(coords, { color: '#2878D4', weight: 4, opacity: 0.96, lineCap: 'round', lineJoin: 'round' }));
+        }
+        var boundsPoly = L.polyline(coords, { opacity: 0 });
+        layers.push(boundsPoly);
+        routeLayerGroup = L.layerGroup(layers).addTo(map);
         window.soslinkRouteLayer = routeLayerGroup;
-        return inner;
+        return boundsPoly;
+    }
+
+    function iconForCategory(category) {
+        var c = String(category || '').toLowerCase();
+        if (c.indexOf('bakar') !== -1 || c.indexOf('damkar') !== -1) return 'bi-fire';
+        if (c.indexOf('polisi') !== -1 || c.indexOf('keamanan') !== -1) return 'bi-shield-fill';
+        if (c.indexOf('puskesmas') !== -1 || c.indexOf('rumah sakit') !== -1 || c.indexOf('medis') !== -1 || c.indexOf('ambulans') !== -1) return 'bi-hospital-fill';
+        return 'bi-geo-alt-fill';
     }
 
     function renderMapDetail(item) {
         var detailEl = document.getElementById('map-detail');
         if (!detailEl || !item) return;
+        var gmapsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(Number(item.lat).toFixed(6) + ',' + Number(item.lng).toFixed(6));
         var phoneHtml = '';
         if (item.phone) {
             var clean = String(item.phone).replace(/[^0-9+]/g, '');
-            phoneHtml = '<a class="btn btn-sm btn-soslink mt-2 w-100" href="tel:' + escapeHtml(clean) + '">'
-                + '<i class="bi bi-telephone-fill me-1" aria-hidden="true"></i>Hubungi ' + escapeHtml(item.phone) + '</a>';
+            phoneHtml = '<a class="btn btn-sm btn-soslink flex-grow-1" href="tel:' + escapeHtml(clean) + '">'
+                + '<i class="bi bi-telephone-fill me-1" aria-hidden="true"></i>' + escapeHtml(item.phone) + '</a>';
+        }
+        var routeBtns = '';
+        if (item.location_id && document.getElementById('route-form')) {
+            routeBtns =
+                '<div class="d-flex gap-2 mt-2">'
+                + '<button class="btn btn-sm btn-soslink-outline flex-grow-1" type="button" data-pick-start="' + escapeHtml(item.location_id) + '">'
+                + '<i class="bi bi-geo me-1" aria-hidden="true"></i>Jadikan Asal</button>'
+                + '<button class="btn btn-sm btn-soslink-primary flex-grow-1" type="button" data-pick-end="' + escapeHtml(item.location_id) + '">'
+                + '<i class="bi bi-sign-turn-right me-1" aria-hidden="true"></i>Jadikan Tujuan</button>'
+                + '</div>';
         }
         detailEl.innerHTML =
             '<div class="d-flex align-items-start gap-2 mb-1">'
-            + '<span class="icon-tile" style="width:36px;height:36px;min-width:36px"><i class="bi bi-geo-alt-fill"></i></span>'
+            + '<span class="icon-tile" style="width:36px;height:36px;min-width:36px"><i class="bi ' + iconForCategory(item.category) + '"></i></span>'
             + '<div class="min-w-0"><div class="fw-700">' + escapeHtml(item.title) + '</div>'
             + (item.description ? '<div class="small text-muted">' + escapeHtml(item.description) + '</div>' : '')
             + '</div></div>'
-            + '<div class="small text-muted mt-2"><i class="bi bi-crosshair me-1"></i>'
+            + (item.address ? '<div class="small text-muted mt-1"><i class="bi bi-pin-map me-1"></i>' + escapeHtml(item.address) + '</div>' : '')
+            + '<div class="small text-muted mt-1"><i class="bi bi-crosshair me-1"></i>'
             + Number(item.lat).toFixed(5) + ', ' + Number(item.lng).toFixed(5) + '</div>'
-            + phoneHtml;
+            + routeBtns
+            + '<div class="d-flex gap-2 mt-2">'
+            + phoneHtml
+            + '<a class="btn btn-sm btn-soslink-outline flex-grow-1" href="' + gmapsUrl + '" target="_blank" rel="noopener">'
+            + '<i class="bi bi-compass me-1" aria-hidden="true"></i>Google Maps</a>'
+            + '</div>';
+
+        var startBtn = detailEl.querySelector('[data-pick-start]');
+        var endBtn = detailEl.querySelector('[data-pick-end]');
+        if (startBtn) {
+            startBtn.addEventListener('click', function () {
+                var sel = document.getElementById('route_start');
+                if (sel) {
+                    sel.value = String(item.location_id);
+                    if (window.soslinkToast) window.soslinkToast('Titik asal: ' + item.title, 'info', 2200);
+                }
+            });
+        }
+        if (endBtn) {
+            endBtn.addEventListener('click', function () {
+                var startSel = document.getElementById('route_start');
+                var endSel = document.getElementById('route_end');
+                var form = document.getElementById('route-form');
+                if (endSel) endSel.value = String(item.location_id);
+                if (startSel && !startSel.value && window.soslinkUserCoords) {
+                    startSel.value = 'gps';
+                }
+                if (form && startSel && startSel.value && startSel.value !== String(item.location_id)) {
+                    form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
+                } else if (window.soslinkToast) {
+                    window.soslinkToast('Titik tujuan: ' + item.title + '. Pilih titik asal lalu klik Tampilkan Rute.', 'info', 2800);
+                }
+            });
+        }
     }
 
     function initMap() {
@@ -713,10 +781,22 @@
             listEl.innerHTML = '';
         }
 
+        if (Array.isArray(config.edges) && config.edges.length) {
+            config.edges.forEach(function (pair) {
+                L.polyline(pair, {
+                    color: '#64748B',
+                    weight: 2,
+                    opacity: 0.42,
+                    dashArray: '5 7',
+                    interactive: false
+                }).addTo(map);
+            });
+        }
+
         markersData.forEach(function (item, idx) {
             var position = [Number(item.lat), Number(item.lng)];
             addPulse(map, position, group);
-            var marker = L.marker(position, { icon: createCustomPinIcon('bi-hospital-fill') });
+            var marker = L.marker(position, { icon: createCustomPinIcon(iconForCategory(item.category)) });
             var popup = '<div class="fw-700 mb-1">' + escapeHtml(item.title) + '</div>';
             if (item.description) popup += '<div class="text-muted small mb-2">' + escapeHtml(item.description) + '</div>';
             if (item.phone) {
@@ -1149,6 +1229,15 @@
                 userMarker.openPopup();
             }
             setMeta(lat, lng, accuracy);
+            window.soslinkUserCoords = { lat: lat, lng: lng };
+            var startLatIn = document.getElementById('route_start_lat');
+            var startLngIn = document.getElementById('route_start_lng');
+            var gpsOpt = document.querySelector('#route_start [data-gps-option]');
+            var startSel = document.getElementById('route_start');
+            if (startLatIn) startLatIn.value = String(lat);
+            if (startLngIn) startLngIn.value = String(lng);
+            if (gpsOpt) gpsOpt.hidden = false;
+            if (startSel && !startSel.value) startSel.value = 'gps';
             reverseGeocode(lat, lng, source);
         }
 
@@ -1666,6 +1755,19 @@
     function initRouteForm() {
         var form = document.getElementById('route-form');
         if (!form || !window.soslinkMap) return;
+        var clearBtn = form.querySelector('[data-route-clear]');
+
+        if (clearBtn) {
+            clearBtn.addEventListener('click', function () {
+                if (routeLayerGroup && window.soslinkMap) {
+                    window.soslinkMap.removeLayer(routeLayerGroup);
+                    routeLayerGroup = null;
+                }
+                var res = document.getElementById('route-result');
+                if (res) res.innerHTML = '';
+                clearBtn.hidden = true;
+            });
+        }
 
         form.addEventListener('submit', async function (event) {
             event.preventDefault();
@@ -1673,32 +1775,52 @@
             if (submitBtn) { submitBtn.disabled = true; submitBtn.classList.add('is-loading'); }
 
             try {
+                var fd = new FormData(form);
+                if (fd.get('start') === 'gps' && window.soslinkUserCoords) {
+                    fd.set('start_lat', String(window.soslinkUserCoords.lat));
+                    fd.set('start_lng', String(window.soslinkUserCoords.lng));
+                }
                 var response = await fetch('index.php?route=map/route', {
                     method: 'POST',
-                    body: new FormData(form)
+                    body: fd
                 });
                 var data = await response.json();
                 var result = document.getElementById('route-result');
                 if (!data.ok) {
-                    if (result) result.innerHTML = '<div class="alert alert-warning mb-0 small">Rute tidak ditemukan antara lokasi yang dipilih.</div>';
+                    if (result) result.innerHTML = '<div class="alert alert-warning mb-0 small">' + escapeHtml(data.message || 'Rute tidak ditemukan antara lokasi yang dipilih.') + '</div>';
                     return;
                 }
 
-                var coords = (data.route || []).map(function (p) { return [Number(p.lat), Number(p.lng)]; });
-                var poly = drawRoutePolyline(window.soslinkMap, coords);
-                if (poly) window.soslinkMap.fitBounds(poly.getBounds().pad(0.25));
+                var points = data.route || [];
+                var coords = points.map(function (p) { return [Number(p.lat), Number(p.lng)]; });
+                var poly = drawRoutePolyline(window.soslinkMap, coords, points);
+                if (poly) window.soslinkMap.fitBounds(poly.getBounds().pad(0.28));
+                if (clearBtn) clearBtn.hidden = false;
 
                 if (result) {
-                    var distanceText = data.distance !== null ? ('<strong>' + escapeHtml(data.distance) + ' km</strong> · ') : '';
-                    var steps = (data.route || []).map(function (p, i) {
-                        return '<li><span class="fw-700 me-1">' + (i + 1) + '.</span> ' + escapeHtml(p.name) + '</li>';
+                    var metaParts = [];
+                    if (data.distance !== null && data.distance !== undefined) metaParts.push('<strong>' + escapeHtml(data.distance) + ' km</strong>');
+                    if (data.estimated_minutes) metaParts.push('~' + escapeHtml(data.estimated_minutes) + ' menit');
+                    metaParts.push(escapeHtml(data.hops) + ' segmen');
+                    var steps = points.map(function (p, i) {
+                        return '<li><button type="button" class="btn btn-link btn-sm p-0 text-start text-decoration-none route-step-btn" data-step-lat="' + escapeHtml(p.lat) + '" data-step-lng="' + escapeHtml(p.lng) + '">'
+                            + '<span class="fw-700 me-1">' + (i + 1) + '.</span>' + escapeHtml(p.name) + '</button></li>';
                     }).join('');
                     result.innerHTML =
                         '<div class="route-summary-card">'
                         + '<div class="small fw-700 mb-1"><i class="bi bi-sign-turn-right me-1"></i>Rute Ditemukan</div>'
-                        + '<div class="small text-muted">' + distanceText + escapeHtml(data.hops) + ' perpindahan titik</div>'
+                        + '<div class="small text-muted">' + metaParts.join(' · ') + '</div>'
                         + (steps ? '<ol class="route-steps">' + steps + '</ol>' : '')
                         + '</div>';
+                    result.querySelectorAll('[data-step-lat]').forEach(function (stepBtn) {
+                        stepBtn.addEventListener('click', function () {
+                            var slat = Number(stepBtn.getAttribute('data-step-lat'));
+                            var slng = Number(stepBtn.getAttribute('data-step-lng'));
+                            if (window.soslinkMap && isFinite(slat) && isFinite(slng)) {
+                                window.soslinkMap.flyTo([slat, slng], 16, { duration: motionAllowed() ? 0.45 : 0 });
+                            }
+                        });
+                    });
                 }
             } catch (err) {
                 var resEl = document.getElementById('route-result');
