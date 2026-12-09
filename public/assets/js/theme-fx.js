@@ -5,133 +5,125 @@ const THEME_FX = {
         id: 'contour-lines',
         seed: 119,
         palette: {
-            bg: '#F6F5F1',
-            surface: '#EAE7DD',
+            bg: '#F6F4EE',
+            surface: '#FFFFFF',
             ink: '#111318',
             muted: '#575C68',
             accent: '#1D4ED8',
             accentInk: '#FFFFFF',
         },
         params: {
-            levels: 20,
-            scale: 1.55,
-            lineWidth: 1.0,
+            levels: 22,
+            scale: 1.5,
+            lineWidth: 1.05,
             indexEvery: 5,
-            opacity: 0.42,
-            speed: 0.022,
+            opacity: 0.52,
+            speed: 0.082,
             octaves: 3,
-            tint: 0.68,
-            shade: 0.45,
-            edge: 0.55,
-            calm: 0.72,
-            calmX: 0.24,
+            tint: 0.84,
+            shade: 0.56,
+            edge: 0.52,
+            calm: 0.64,
+            calmX: 0.23,
             calmY: 0.50,
-        },
-        dynamic: {
-            speed: 0.078,
-            opacity: 0.54,
-            tint: 0.82,
         },
     },
     obsidian: {
-        id: 'grain-gradient',
+        id: 'god-rays',
         seed: 113,
         palette: {
-            bg: '#09090B',
-            surface: '#16161B',
-            ink: '#F4F4F6',
-            muted: '#8F909E',
-            accent: '#E11D48',
+            bg: '#0C0B10',
+            surface: '#15131B',
+            ink: '#F6F4F7',
+            muted: '#9A96A6',
+            accent: '#F43F5E',
             accentInk: '#FFFFFF',
         },
         params: {
-            speed: 0.42,
-            softness: 0.54,
-            warp: 0.55,
-            grain: 0.56,
-            scatter: 0.46,
-            tint: 0.56,
-            contrast: 0.58,
-            calm: 0.58,
-            calmX: 0.24,
+            originX: 0.80,
+            originY: -0.22,
+            tilt: -26,
+            spread: 76,
+            density: 0.58,
+            intensity: 1.28,
+            falloff: 1.05,
+            speed: 0.145,
+            dust: 0.64,
+            tint: 0.78,
+            calm: 0.44,
+            calmX: 0.22,
             calmY: 0.52,
-            grainMotion: 1,
-        },
-        dynamic: {
-            speed: 1.25,
-            warp: 0.78,
-            contrast: 0.72,
-            tint: 0.68,
         },
     },
     navy: {
-        id: 'grid-pulse',
+        id: 'caustics',
         seed: 110,
         palette: {
-            bg: '#07101F',
-            surface: '#0F1E36',
-            ink: '#E8F0FC',
-            muted: '#8BA3C7',
+            bg: '#081529',
+            surface: '#0E203C',
+            ink: '#ECF3FC',
+            muted: '#8FA9CC',
             accent: '#38BDF8',
             accentInk: '#041222',
         },
         params: {
-            cell: 46,
-            lineOpacity: 0.14,
-            pulses: 9,
-            tail: 3.0,
-            speed: 135,
-            turnChance: 0.28,
-            mask: 0,
-            glow: 0.76,
-            trace: 0.68,
-            calm: 0.64,
-            calmX: 0.24,
-            calmY: 0.50,
-        },
-        dynamic: {
-            pulses: 12,
-            speed: 295,
-            glow: 0.94,
-            trace: 0.85,
-            lineOpacity: 0.19,
+            scale: 4.6,
+            sharpness: 3.3,
+            speed: 0.42,
+            intensity: 0.96,
+            distortion: 0.60,
+            depth: 0.72,
+            calm: 0.48,
+            calmX: 0.22,
+            calmY: 0.52,
         },
     },
     forest: {
         id: 'aurora-curtains',
         seed: 134,
         palette: {
-            bg: '#05130E',
-            surface: '#0B2018',
-            ink: '#E6F5EE',
-            muted: '#86B4A1',
+            bg: '#05140F',
+            surface: '#0A2119',
+            ink: '#E7F6EF',
+            muted: '#87B6A2',
             accent: '#10B981',
             accentInk: '#03150E',
         },
         params: {
-            speed: 0.055,
+            speed: 0.155,
             bands: 3,
-            height: 0.68,
-            rayDetail: 0.64,
-            waviness: 0.58,
-            intensity: 1.38,
-            stars: 0.24,
-            calm: 0.62,
-            calmX: 0.24,
-            calmY: 0.56,
-        },
-        dynamic: {
-            speed: 0.16,
-            waviness: 0.78,
-            intensity: 1.72,
+            height: 0.72,
             rayDetail: 0.82,
+            waviness: 0.76,
+            intensity: 1.74,
+            stars: 0.34,
+            calm: 0.54,
+            calmX: 0.22,
+            calmY: 0.56,
         },
     },
 };
 
+const CONSOLE_GLOW_PARAMS = {
+    radius: 14,
+    width: 1.6,
+    glow: 24,
+    bloom: 0.68,
+    segment: 0.38,
+    speed: 235,
+    count: 2,
+    idle: 0.28,
+    wash: 0.42,
+    inset: 0,
+    fill: 1,
+};
+
 const host = document.querySelector('[data-hero-fx]');
+const consoleHost = document.querySelector('[data-console-fx]');
+
 if (host) {
     let activeController = null;
+    let consoleController = null;
     let activeThemeKey = null;
     let mountSeq = 0;
     let userPaused = false;
@@ -139,25 +131,13 @@ if (host) {
     const pauseBtn = document.querySelector('[data-fx-pause]');
     const reducedMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    function currentMotion() {
-        return document.documentElement.getAttribute('data-motion') || 'smooth';
-    }
-
     function motionAllowsFx() {
-        const m = currentMotion();
-        return m !== 'reduced' && m !== 'minimal' && !reducedMedia.matches;
-    }
-
-    function paramsForMotion(themeKey) {
-        const cfg = THEME_FX[themeKey] || THEME_FX.daylight;
-        return currentMotion() === 'dynamic'
-            ? { ...cfg.params, ...(cfg.dynamic || {}) }
-            : { ...cfg.params };
+        const m = document.documentElement.getAttribute('data-motion') || 'dynamic';
+        return m !== 'reduced' && !reducedMedia.matches;
     }
 
     function syncPauseBtn() {
         const paused = userPaused || !motionAllowsFx();
-        host.setAttribute('data-fx-mode', currentMotion());
         host.setAttribute('data-fx-running', paused ? 'false' : 'true');
         if (!pauseBtn) return;
         pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
@@ -167,24 +147,38 @@ if (host) {
         if (label) label.textContent = paused ? 'Play scene' : 'Pause scene';
     }
 
-    function syncMotionState() {
-        if (!activeController || !activeThemeKey) {
-            syncPauseBtn();
-            return;
+    async function syncConsoleGlow(cfg) {
+        if (!consoleHost) return;
+        try {
+            if (consoleController && typeof consoleController.setPalette === 'function') {
+                consoleController.setPalette(cfg.palette);
+            } else {
+                consoleController = await fx.mount(consoleHost, 'edge-glow', {
+                    palette: cfg.palette,
+                    seed: cfg.seed,
+                    params: CONSOLE_GLOW_PARAMS,
+                });
+            }
+            if (userPaused || !motionAllowsFx()) consoleController.pause?.();
+            else consoleController.resume?.();
+        } catch (err) {
+            console.warn('SOSLINK console FX fallback:', err);
         }
-        const allowed = motionAllowsFx();
-        if (allowed && typeof activeController.set === 'function') {
-            try { activeController.set(paramsForMotion(activeThemeKey)); } catch (e) {}
-        }
-        if (userPaused || !allowed) activeController.pause?.();
-        else activeController.resume?.();
-        syncPauseBtn();
     }
 
     async function mountForTheme(themeKey) {
         const key = THEME_FX[themeKey] ? themeKey : 'daylight';
+        const cfg = THEME_FX[key];
+
         if (key === activeThemeKey && activeController) {
-            syncMotionState();
+            if (userPaused || !motionAllowsFx()) {
+                activeController.pause?.();
+                consoleController?.pause?.();
+            } else {
+                activeController.resume?.();
+                consoleController?.resume?.();
+            }
+            syncPauseBtn();
             return;
         }
 
@@ -199,12 +193,11 @@ if (host) {
         delete host.dataset.fxOwnBg;
         host.style.backgroundColor = '';
 
-        const cfg = THEME_FX[key];
         try {
             const ctrl = await fx.mount(host, cfg.id, {
                 palette: cfg.palette,
                 seed: cfg.seed,
-                params: paramsForMotion(key),
+                params: cfg.params,
             });
             if (seq !== mountSeq) {
                 try { ctrl.destroy(); } catch (e) {}
@@ -216,6 +209,7 @@ if (host) {
             if (userPaused || !motionAllowsFx()) {
                 activeController.pause?.();
             }
+            syncConsoleGlow(cfg);
             requestAnimationFrame(() => host.classList.remove('is-swapping'));
             syncPauseBtn();
         } catch (err) {
@@ -227,9 +221,12 @@ if (host) {
     if (pauseBtn) {
         pauseBtn.addEventListener('click', () => {
             userPaused = !userPaused;
-            if (activeController) {
-                if (userPaused) activeController.pause?.();
-                else if (motionAllowsFx()) activeController.resume?.();
+            if (userPaused) {
+                activeController?.pause?.();
+                consoleController?.pause?.();
+            } else if (motionAllowsFx()) {
+                activeController?.resume?.();
+                consoleController?.resume?.();
             }
             syncPauseBtn();
         });
@@ -240,9 +237,15 @@ if (host) {
         mountForTheme(nextTheme);
     });
 
-    window.addEventListener('soslink:motionchange', () => {
-        if (motionAllowsFx()) userPaused = false;
-        syncMotionState();
+    reducedMedia.addEventListener?.('change', () => {
+        if (userPaused || !motionAllowsFx()) {
+            activeController?.pause?.();
+            consoleController?.pause?.();
+        } else {
+            activeController?.resume?.();
+            consoleController?.resume?.();
+        }
+        syncPauseBtn();
     });
 
     const initialTheme = document.documentElement.getAttribute('data-theme') || 'daylight';

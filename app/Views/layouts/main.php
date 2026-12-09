@@ -23,20 +23,18 @@ $isAppShell = !empty($isAdmin) || !empty($isUserApp);
             var t = themes.indexOf(mapped) !== -1 ? mapped : 'daylight';
             if (t !== raw) { try { localStorage.setItem('soslink.theme', t); } catch (e) {} }
             var bsTheme = (t === 'daylight') ? 'light' : 'dark';
-            var m = localStorage.getItem('soslink.motion') || 'smooth';
-            var allowed = ['smooth', 'dynamic', 'minimal', 'reduced'];
-            if (allowed.indexOf(m) === -1) {
-                m = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'smooth';
-            }
+            var m = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'dynamic';
             var root = document.documentElement;
             root.setAttribute('data-theme', t);
             root.setAttribute('data-bs-theme', bsTheme);
             root.setAttribute('data-motion', m);
-            if (m !== 'reduced' && m !== 'minimal') root.classList.add('sos-motion');
-            if (m === 'dynamic') root.classList.add('sos-motion-dynamic');
-            if (m === 'minimal') root.classList.add('sos-motion-minimal');
+            if (m !== 'reduced') {
+                root.classList.add('sos-motion');
+                root.classList.add('sos-motion-dynamic');
+            }
         } catch (e) {
-            document.documentElement.classList.add('sos-motion');
+            document.documentElement.setAttribute('data-motion', 'dynamic');
+            document.documentElement.classList.add('sos-motion', 'sos-motion-dynamic');
         }
     })();
     </script>

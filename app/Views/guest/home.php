@@ -49,10 +49,7 @@
 
             <div class="col-lg-6">
                 <div class="hero-app-frame hero-console" data-hero-frame aria-label="Konsol panggilan darurat publik SOSLINK">
-                    <span class="hud-corner hud-corner--tl" aria-hidden="true"></span>
-                    <span class="hud-corner hud-corner--tr" aria-hidden="true"></span>
-                    <span class="hud-corner hud-corner--bl" aria-hidden="true"></span>
-                    <span class="hud-corner hud-corner--br" aria-hidden="true"></span>
+                    <div class="hero-console-glow" data-console-fx aria-hidden="true"></div>
 
                     <div class="hero-app-head">
                         <div class="hero-app-title">
@@ -154,8 +151,6 @@
         </div>
 
         <div class="sos-flow-diagram mb-5" data-flow-diagram>
-            <span class="hud-corner hud-corner--tl" aria-hidden="true"></span>
-            <span class="hud-corner hud-corner--tr" aria-hidden="true"></span>
             <div class="sos-flow-head">
                 <div class="sos-flow-title">
                     <span class="console-signal" aria-hidden="true"></span>

@@ -108,37 +108,37 @@ $routeNow = (string) ($currentRoute ?? 'home');
                             </button>
                             <button class="theme-option" type="button" data-theme-set="obsidian" role="menuitemradio" aria-checked="false">
                                 <span class="theme-swatches" aria-hidden="true">
-                                    <span style="background:#09090B"></span>
-                                    <span style="background:#E11D48"></span>
-                                    <span style="background:#F97316"></span>
+                                    <span style="background:#0C0B10"></span>
+                                    <span style="background:#F43F5E"></span>
+                                    <span style="background:#FB923C"></span>
                                 </span>
                                 <span class="theme-option-copy">
                                     <span class="theme-option-row">
                                         <span class="theme-option-name">Obsidian</span>
-                                        <span class="theme-option-tag">Film Grain</span>
+                                        <span class="theme-option-tag">Volcanic Rays</span>
                                     </span>
-                                    <span class="theme-option-desc">Smoked carbon &amp; crimson rim light</span>
+                                    <span class="theme-option-desc">Dark slate, ember shafts &amp; warm motes</span>
                                 </span>
                                 <i class="bi bi-check2 theme-option-check" aria-hidden="true"></i>
                             </button>
                             <button class="theme-option" type="button" data-theme-set="navy" role="menuitemradio" aria-checked="false">
                                 <span class="theme-swatches" aria-hidden="true">
-                                    <span style="background:#07101F"></span>
+                                    <span style="background:#081529"></span>
                                     <span style="background:#38BDF8"></span>
-                                    <span style="background:#F43F5E"></span>
+                                    <span style="background:#60A5FA"></span>
                                 </span>
                                 <span class="theme-option-copy">
                                     <span class="theme-option-row">
                                         <span class="theme-option-name">Midnight Navy</span>
-                                        <span class="theme-option-tag">Signal Grid</span>
+                                        <span class="theme-option-tag">Ocean Caustics</span>
                                     </span>
-                                    <span class="theme-option-desc">Command radar &amp; telemetry pulses</span>
+                                    <span class="theme-option-desc">Deep sapphire &amp; rippling water light</span>
                                 </span>
                                 <i class="bi bi-check2 theme-option-check" aria-hidden="true"></i>
                             </button>
                             <button class="theme-option" type="button" data-theme-set="forest" role="menuitemradio" aria-checked="false">
                                 <span class="theme-swatches" aria-hidden="true">
-                                    <span style="background:#05130E"></span>
+                                    <span style="background:#05140F"></span>
                                     <span style="background:#10B981"></span>
                                     <span style="background:#34D399"></span>
                                 </span>
@@ -154,15 +154,6 @@ $routeNow = (string) ($currentRoute ?? 'home');
                         </div>
                     </div>
                 </div>
-                <label class="motion-select-wrap">
-                    <span class="visually-hidden">Mode animasi</span>
-                    <select class="motion-select" data-motion-select aria-label="Mode animasi" title="Mode animasi: Smooth, Dynamic, Minimal, atau Reduced">
-                        <option value="smooth">Smooth</option>
-                        <option value="dynamic">Dynamic</option>
-                        <option value="minimal">Minimal</option>
-                        <option value="reduced">Reduced</option>
-                    </select>
-                </label>
             </div>
 
             <button class="btn btn-sm btn-soslink sos-emergency-btn" type="button"

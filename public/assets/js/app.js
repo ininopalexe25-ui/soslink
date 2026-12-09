@@ -8,18 +8,16 @@
     var routeLayerGroup = null;
 
     function motionMode() {
-        return document.documentElement.getAttribute('data-motion') || 'smooth';
+        return reducedMedia.matches ? 'reduced' : (document.documentElement.getAttribute('data-motion') || 'dynamic');
     }
 
     function motionAllowed() {
-        var m = motionMode();
-        return m !== 'reduced' && m !== 'minimal' && !reducedMedia.matches;
+        return motionMode() !== 'reduced' && !reducedMedia.matches;
     }
 
     function ensureMotionClass() {
-        var m = motionMode();
-        if (m !== 'reduced' && m !== 'minimal' && !reducedMedia.matches) {
-            document.documentElement.classList.add('sos-motion');
+        if (motionAllowed()) {
+            document.documentElement.classList.add('sos-motion', 'sos-motion-dynamic');
         }
     }
 
@@ -120,33 +118,62 @@
         if (!lineInners.length && !items.length && !frame) return;
         if (!hasGsap || !motionAllowed()) return;
 
-        var tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        var tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
         if (lineInners.length) {
             tl.from(lineInners, {
                 yPercent: 108,
-                duration: 0.68,
-                stagger: 0.08,
+                duration: 0.58,
+                stagger: 0.065,
                 clearProps: 'transform'
-            }, 0.04);
+            }, 0.03);
         }
         if (items.length) {
             tl.from(items, {
-                y: 12,
+                y: 14,
                 opacity: 0,
-                duration: 0.5,
-                stagger: 0.06,
-                clearProps: 'transform,opacity'
-            }, 0.16);
-        }
-        if (frame) {
-            tl.from(frame, {
-                scale: 0.975,
-                y: 12,
-                opacity: 0,
-                duration: 0.72,
+                duration: 0.44,
+                stagger: 0.055,
                 clearProps: 'transform,opacity'
             }, 0.14);
         }
+        if (frame) {
+            tl.from(frame, {
+                scale: 0.965,
+                y: 14,
+                opacity: 0,
+                duration: 0.62,
+                clearProps: 'transform,opacity'
+            }, 0.12);
+        }
+    }
+
+    function initInteractivePolish() {
+        if (!motionAllowed()) return;
+        if (window.matchMedia && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+        /* Subtle 3D tilt depth on Hero Dispatch Console */
+        var frame = document.querySelector('[data-hero-frame]');
+        if (frame) {
+            frame.addEventListener('pointermove', function (e) {
+                var r = frame.getBoundingClientRect();
+                var nx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+                var ny = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+                frame.style.transform = 'perspective(1100px) rotateY(' + (nx * 2.2).toFixed(2) + 'deg) rotateX(' + (-ny * 1.8).toFixed(2) + 'deg)';
+            }, { passive: true });
+            frame.addEventListener('pointerleave', function () {
+                frame.style.transform = '';
+            });
+        }
+
+        /* Cursor-tracking accent spotlight sheen on cards & editorial rows */
+        var selector = '.dispatch-step, .stat-card, .card-soslink, .problem-row';
+        document.addEventListener('pointermove', function (e) {
+            var target = e.target && e.target.closest ? e.target.closest(selector) : null;
+            if (!target) return;
+            var r = target.getBoundingClientRect();
+            target.style.setProperty('--mx', (e.clientX - r.left).toFixed(1) + 'px');
+            target.style.setProperty('--my', (e.clientY - r.top).toFixed(1) + 'px');
+        }, { passive: true });
     }
 
     function initHeroLiveLoop() {
@@ -312,7 +339,7 @@
                 setStillFrame();
                 return;
             }
-            var cycleMs = motionMode() === 'dynamic' ? 2000 : 3200;
+            var cycleMs = 1950;
             var p = ((now - epoch) % cycleMs) / cycleMs;
 
             var litMap = {};
@@ -1535,7 +1562,6 @@
         var themeIconEl = document.querySelector('[data-theme-icon]');
         var themeDotEl = document.querySelector('[data-theme-dot]');
         var themeLabelEl = document.querySelector('[data-theme-label]');
-        var motionSelect = document.querySelector('[data-motion-select]');
         var transitionTimer = null;
 
         var LEGACY_MAP = {
@@ -1549,8 +1575,8 @@
         var THEME_ORDER = ['daylight', 'obsidian', 'navy', 'forest'];
         var THEME_META = {
             daylight: { bs: 'light', label: 'Daylight',      icon: 'bi-sun-fill',        dot: '#1D4ED8' },
-            obsidian: { bs: 'dark',  label: 'Obsidian',      icon: 'bi-moon-stars-fill', dot: '#E11D48' },
-            navy:     { bs: 'dark',  label: 'Midnight Navy', icon: 'bi-compass-fill',    dot: '#38BDF8' },
+            obsidian: { bs: 'dark',  label: 'Obsidian',      icon: 'bi-moon-stars-fill', dot: '#F43F5E' },
+            navy:     { bs: 'dark',  label: 'Midnight Navy', icon: 'bi-water',           dot: '#38BDF8' },
             forest:   { bs: 'dark',  label: 'Deep Forest',   icon: 'bi-tree-fill',       dot: '#10B981' }
         };
 
@@ -1596,41 +1622,26 @@
             }));
         }
 
-        var MOTION_DESC = {
-            smooth: 'Smooth — animasi halus & seimbang.',
-            dynamic: 'Dynamic — shader & transisi lebih cepat dan responsif.',
-            minimal: 'Minimal — shader latar diam hemat baterai, transisi ringan tetap aktif.',
-            reduced: 'Reduced — seluruh animasi dan transisi dimatikan.'
-        };
-
-        function applyMotion(mode, notify) {
-            var allowed = ['smooth', 'dynamic', 'minimal', 'reduced'];
-            if (allowed.indexOf(mode) === -1) mode = 'smooth';
-            if (mode !== 'reduced' && reducedMedia.matches && !localStorage.getItem('soslink.motion')) {
-                mode = 'reduced';
-            }
+        function syncSystemMotion() {
+            var mode = reducedMedia.matches ? 'reduced' : 'dynamic';
             root.setAttribute('data-motion', mode);
-            root.classList.toggle('sos-motion', mode !== 'reduced' && mode !== 'minimal');
+            root.classList.toggle('sos-motion', mode !== 'reduced');
             root.classList.toggle('sos-motion-dynamic', mode === 'dynamic');
-            root.classList.toggle('sos-motion-minimal', mode === 'minimal');
-            try { localStorage.setItem('soslink.motion', mode); } catch (e) {}
-            if (motionSelect) {
-                motionSelect.value = mode;
-                motionSelect.title = 'Mode animasi: ' + MOTION_DESC[mode];
-            }
-            if (mode === 'reduced' || mode === 'minimal') showAllReveals();
+            if (mode === 'reduced') showAllReveals();
             window.dispatchEvent(new CustomEvent('soslink:motionchange', { detail: { mode: mode } }));
-            if (notify && window.soslinkToast) {
-                window.soslinkToast('Mode animasi: ' + MOTION_DESC[mode], 'info', 2600);
-            }
         }
 
         var savedTheme = 'daylight';
-        var savedMotion = 'smooth';
-        try { savedTheme = localStorage.getItem('soslink.theme') || 'daylight'; } catch (e) {}
-        try { savedMotion = localStorage.getItem('soslink.motion') || (reducedMedia.matches ? 'reduced' : 'smooth'); } catch (e) {}
+        try {
+            savedTheme = localStorage.getItem('soslink.theme') || 'daylight';
+            localStorage.removeItem('soslink.motion');
+        } catch (e) {}
         applyTheme(savedTheme, false);
-        applyMotion(savedMotion, false);
+        syncSystemMotion();
+
+        if (reducedMedia.addEventListener) {
+            reducedMedia.addEventListener('change', syncSystemMotion);
+        }
 
         themeSetBtns.forEach(function (btn) {
             btn.addEventListener('click', function () {
@@ -1648,10 +1659,6 @@
                 applyTheme(next, true);
             });
         });
-
-        if (motionSelect) {
-            motionSelect.addEventListener('change', function () { applyMotion(motionSelect.value, true); });
-        }
 
         window.soslinkSetTheme = function (theme) { applyTheme(theme, true); };
     }
@@ -1957,6 +1964,7 @@
         try { ensureMotionClass(); } catch (e) {}
         try { initNavbarScroll(); } catch (e) { console.warn('SOSLINK navscroll:', e); }
         try { initHeroIntro(); } catch (e) { console.warn('SOSLINK hero:', e); }
+        try { initInteractivePolish(); } catch (e) { console.warn('SOSLINK interactive:', e); }
         try { initHeroLiveLoop(); } catch (e) { console.warn('SOSLINK heroloop:', e); }
         try { initFlowDiagram(); } catch (e) { console.warn('SOSLINK diagram:', e); }
         try { initWordHighlight(); } catch (e) { console.warn('SOSLINK highlight:', e); }
