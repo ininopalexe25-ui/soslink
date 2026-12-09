@@ -4405,3 +4405,184 @@ html[data-bs-theme="dark"] hr { border-color: var(--c-line) !important; }
     .dir-row-idx { display: none; }
     .dir-row-actions { width: 100%; justify-content: flex-start; }
 }
+
+
+/* ==========================================================================
+   Kinetic Motion Engine: Circular View Transitions, Magic Nav, Sheen & Ripple
+   ========================================================================== */
+
+/* Circular Atmospheric Theme-Switch Wave (Non-blocking, Cross-Browser GPU) */
+.sos-theme-wave {
+    position: fixed;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1090;
+    background: radial-gradient(circle, transparent 58%, color-mix(in srgb, var(--wave-color, var(--c-primary)) 34%, transparent) 78%, transparent 100%);
+    transform: scale(0);
+    opacity: .9;
+    will-change: transform, opacity;
+    animation: sosThemeWaveExpand 580ms cubic-bezier(.16, 1, .3, 1) forwards;
+}
+@keyframes sosThemeWaveExpand {
+    0% { transform: scale(.02); opacity: .95; }
+    65% { opacity: .65; }
+    100% { transform: scale(1.06); opacity: 0; }
+}
+
+/* Top Reading Progress Bar inside Sticky Navbar */
+.sos-scroll-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--c-primary), var(--c-red));
+    transform-origin: left center;
+    transform: scaleX(0);
+    pointer-events: none;
+    z-index: 5;
+    will-change: transform;
+}
+
+/* Sliding Magic Underline across Desktop Navbar Links */
+.sos-public-menu .navbar-nav.has-magic-line .nav-link.active::after {
+    opacity: 0 !important;
+}
+.nav-magic-line {
+    position: absolute;
+    left: 0;
+    bottom: 2px;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--c-primary);
+    box-shadow: 0 0 10px var(--c-primary-soft);
+    pointer-events: none;
+    opacity: 0;
+    transition: transform 280ms cubic-bezier(.16, 1, .3, 1), width 260ms cubic-bezier(.16, 1, .3, 1), opacity 180ms ease;
+    will-change: transform, width;
+}
+
+/* Tactile Radial Click Ripple */
+.btn-soslink,
+.btn-soslink-primary,
+.dir-dial-link,
+.hotline-cell,
+.kpi-cell {
+    position: relative;
+    overflow: hidden;
+}
+.sos-ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .24;
+    transform: scale(0);
+    pointer-events: none;
+    z-index: 3;
+    animation: sosRippleWave 540ms cubic-bezier(.16, 1, .3, 1) forwards;
+}
+@keyframes sosRippleWave {
+    to { transform: scale(1); opacity: 0; }
+}
+
+/* Specular Diagonal Glass Sheen on Primary CTA Buttons */
+.btn-soslink::before {
+    content: '';
+    position: absolute;
+    top: -10%;
+    left: -130%;
+    width: 65%;
+    height: 120%;
+    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, .34) 50%, transparent 80%);
+    transform: skewX(-20deg);
+    pointer-events: none;
+    transition: left 560ms cubic-bezier(.16, 1, .3, 1);
+}
+.btn-soslink:hover::before {
+    left: 155%;
+}
+.hero-actions .btn-soslink::before {
+    animation: sosHeroSheen 6.5s cubic-bezier(.22, 1, .36, 1) 1.6s infinite;
+}
+@keyframes sosHeroSheen {
+    0%, 78% { left: -130%; }
+    100% { left: 155%; }
+}
+
+/* Expanded Cursor Spotlight Sheen for New Architectural Surfaces */
+.kpi-cell::after,
+.hotline-cell::after,
+.dir-row::after,
+.auth-panel::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 220ms ease;
+    background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--c-primary-soft), transparent 72%);
+}
+.kpi-cell > *,
+.hotline-cell > *,
+.dir-row > *,
+.auth-panel > * {
+    position: relative;
+    z-index: 1;
+}
+.kpi-cell:hover::after,
+.hotline-cell:hover::after,
+.dir-row:hover::after,
+.auth-panel:hover::after {
+    opacity: 1;
+}
+.auth-panel { position: relative; overflow: hidden; }
+
+/* Animated Status & Segmented Progress Bars */
+.status-bar-fill,
+.segmented-bar-seg {
+    transform-origin: left center;
+    transition: transform 680ms cubic-bezier(.16, 1, .3, 1);
+}
+.status-bar-fill.bar-anim-pending,
+.segmented-bar-seg.bar-anim-pending {
+    transform: scaleX(0);
+}
+.status-bar-fill.is-revealed,
+.segmented-bar-seg.is-revealed {
+    transform: scaleX(1);
+}
+
+/* Smooth Sidebar Nav Micro-Motion & Active Glow */
+.sidebar-nav a {
+    transition: background-color var(--t-fast), color var(--t-fast), padding-left var(--t-fast), border-color var(--t-fast);
+}
+.sidebar-nav a:hover:not(.active) {
+    padding-left: 1rem;
+}
+
+/* Table Row Crisp Kinetic Hover */
+.table-soslink tbody tr {
+    transition: background-color var(--t-fast);
+}
+
+/* Subtle Ambient Breathing on Closing Horizon Atmosphere */
+.closing-band-atmosphere {
+    animation: sosHorizonBreathe 9s ease-in-out infinite alternate;
+}
+@keyframes sosHorizonBreathe {
+    0% { opacity: .88; filter: brightness(.96); }
+    100% { opacity: 1; filter: brightness(1.08); }
+}
+
+/* Modal & Dropdown Spring Physics */
+.modal.fade .modal-dialog {
+    transition: transform 320ms cubic-bezier(.16, 1, .3, 1), opacity 220ms ease;
+}
+.dropdown-menu.show {
+    animation: sosDropdownSpring 220ms cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes sosDropdownSpring {
+    from { opacity: 0; transform: translateY(-8px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}

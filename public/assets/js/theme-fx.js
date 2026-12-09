@@ -17,8 +17,8 @@ const THEME_FX = {
             scale: 1.5,
             lineWidth: 1.05,
             indexEvery: 5,
-            opacity: 0.52,
-            speed: 0.082,
+            opacity: 0.54,
+            speed: 0.095,
             octaves: 3,
             tint: 0.84,
             shade: 0.56,
@@ -66,9 +66,9 @@ const THEME_FX = {
         heroParams: {
             tone: 2,
             scale: 1.08,
-            folds: 0.72,
-            sheen: 0.44,
-            speed: 0.145,
+            folds: 0.74,
+            sheen: 0.48,
+            speed: 0.17,
             grain: 0.025,
             angle: 26,
             calm: 0.46,
@@ -111,8 +111,8 @@ const THEME_FX = {
         heroParams: {
             scale: 4.6,
             sharpness: 3.3,
-            speed: 0.42,
-            intensity: 0.96,
+            speed: 0.48,
+            intensity: 1.0,
             distortion: 0.60,
             depth: 0.72,
             calm: 0.48,
@@ -152,7 +152,7 @@ const THEME_FX = {
             accentInk: '#03150E',
         },
         heroParams: {
-            speed: 0.155,
+            speed: 0.175,
             bands: 3,
             height: 0.72,
             rayDetail: 0.82,
@@ -192,7 +192,7 @@ const CONSOLE_GLOW_BASE = {
     width: 1.5,
     glow: 22,
     segment: 0.36,
-    speed: 225,
+    speed: 255,
     count: 2,
     inset: 0,
     fill: 1,
@@ -256,9 +256,16 @@ if (primaryHost) {
         }
     }
 
+    let pendingThemeKey = null;
+    let pendingMountPromise = null;
+
     async function mountForTheme(themeKey) {
         const key = THEME_FX[themeKey] ? themeKey : 'daylight';
         const cfg = THEME_FX[key];
+
+        if (key === pendingThemeKey && pendingMountPromise) {
+            return pendingMountPromise;
+        }
 
         if (key === activeThemeKey && activeController) {
             if (userPaused || !motionAllowsFx()) {
@@ -273,6 +280,7 @@ if (primaryHost) {
         }
 
         const seq = ++mountSeq;
+        pendingThemeKey = key;
         primaryHost.classList.add('is-swapping');
 
         if (activeController) {
@@ -283,30 +291,40 @@ if (primaryHost) {
         delete primaryHost.dataset.fxOwnBg;
         primaryHost.style.backgroundColor = '';
 
-        try {
-            const ctrl = await fx.mount(primaryHost, cfg.id, {
-                palette: cfg.palette,
-                seed: cfg.seed,
-                params: isHeroMode ? cfg.heroParams : cfg.ambientParams,
-            });
-            if (seq !== mountSeq) {
-                try { ctrl.destroy(); } catch (e) {}
-                return;
+        pendingMountPromise = (async () => {
+            try {
+                const ctrl = await fx.mount(primaryHost, cfg.id, {
+                    palette: cfg.palette,
+                    seed: cfg.seed,
+                    params: isHeroMode ? cfg.heroParams : cfg.ambientParams,
+                });
+                if (seq !== mountSeq) {
+                    try { ctrl.destroy(); } catch (e) {}
+                    return;
+                }
+                activeController = ctrl;
+                activeThemeKey = key;
+                primaryHost.setAttribute('data-active-fx', cfg.id);
+                if (userPaused || !motionAllowsFx()) {
+                    activeController.pause?.();
+                }
+                if (isHeroMode) await syncConsoleGlow(cfg);
+                requestAnimationFrame(() => primaryHost.classList.remove('is-swapping'));
+                syncPauseBtn();
+            } catch (err) {
+                primaryHost.classList.remove('is-swapping');
+                console.warn('SOSLINK FX fallback:', err);
+            } finally {
+                if (seq === mountSeq) {
+                    pendingThemeKey = null;
+                    pendingMountPromise = null;
+                }
             }
-            activeController = ctrl;
-            activeThemeKey = key;
-            primaryHost.setAttribute('data-active-fx', cfg.id);
-            if (userPaused || !motionAllowsFx()) {
-                activeController.pause?.();
-            }
-            if (isHeroMode) syncConsoleGlow(cfg);
-            requestAnimationFrame(() => primaryHost.classList.remove('is-swapping'));
-            syncPauseBtn();
-        } catch (err) {
-            primaryHost.classList.remove('is-swapping');
-            console.warn('SOSLINK FX fallback:', err);
-        }
+        })();
+        return pendingMountPromise;
     }
+
+    window.soslinkMountThemeFx = mountForTheme;
 
     if (pauseBtn) {
         pauseBtn.addEventListener('click', () => {
