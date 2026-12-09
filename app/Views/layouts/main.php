@@ -10,8 +10,9 @@ $isAppShell = !empty($isAdmin) || !empty($isUserApp);
     <meta name="site-kind" content="software">
     <meta name="description" content="SOSLINK — platform informasi dan pelaporan bantuan darurat.">
     <title><?= e($title) ?> — SOSLINK</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="alternate icon" href="favicon.ico">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+    <link rel="alternate icon" href="favicon.ico?v=2">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 
     <script>
     (function () {

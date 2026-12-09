@@ -24,11 +24,12 @@ $routeNow = (string) ($currentRoute ?? 'home');
 
             <a class="navbar-brand d-flex align-items-center gap-2" href="<?= url('home') ?>" aria-label="SOSLINK beranda">
                 <span class="brand-mark" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M12 3C8.686 3 6 5.686 6 9c0 4.35 5.1 10.2 5.45 10.6a.73.73 0 0 0 1.1 0C12.9 19.2 18 13.35 18 9c0-3.314-2.686-6-6-6Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
-                        <circle cx="12" cy="9" r="2.2" fill="#E34B4B"/>
-                        <path d="M4.2 5.8A9.5 9.5 0 0 1 7.2 3.3M19.8 5.8a9.5 9.5 0 0 0-3-2.5" stroke="#E34B4B" stroke-width="1.8" stroke-linecap="round"/>
-                    </svg>
+                    <?php
+                    $brandMarkId = 'nav';
+                    $brandMarkSize = 36;
+                    $brandMarkClass = 'brand-mark-svg--live';
+                    require __DIR__ . '/brand_mark.php';
+                    ?>
                 </span>
                 <span class="brand-wordmark"><span class="brand-sos">SOS</span><span class="brand-link">LINK</span></span>
             </a>

@@ -569,7 +569,7 @@ p { margin-bottom: 1rem; }
 .brand-wordmark {
     font-size: 1.18rem;
     font-weight: 800;
-    letter-spacing: -.025em;
+    letter-spacing: -.035em;
     line-height: 1;
 }
 .brand-sos { color: var(--c-red); }
@@ -580,17 +580,54 @@ p { margin-bottom: 1rem; }
     place-items: center;
     width: 36px;
     height: 36px;
-    border-radius: 9px;
-    background: var(--c-midnight);
-    border: 1px solid rgba(255, 255, 255, .10);
-    box-shadow: 0 3px 10px rgba(16, 28, 44, .18);
+    border-radius: 10px;
+    background: transparent;
+    border: 0;
+    box-shadow: 0 3px 10px rgba(10, 12, 18, .22), 0 1px 2px rgba(10, 12, 18, .12);
     flex-shrink: 0;
-    transition: transform var(--t-fast);
+    transition: transform var(--t-fast), box-shadow var(--t-fast);
 }
-.navbar-brand:hover .brand-mark { transform: scale(1.04); }
+.brand-mark--lg { width: 42px; height: 42px; border-radius: 11px; }
+.brand-mark--sm { width: 30px; height: 30px; border-radius: 8px; }
+.brand-mark--xs { width: 24px; height: 24px; border-radius: 7px; }
+.brand-mark-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.navbar-brand:hover .brand-mark {
+    transform: translateY(-1px) scale(1.05);
+    box-shadow: 0 6px 18px rgba(225, 29, 72, .28), 0 2px 6px rgba(10, 12, 18, .28);
+}
 html[data-bs-theme="dark"] .brand-mark {
-    background: var(--c-deep);
-    border-color: rgba(255, 255, 255, .18);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .44), 0 0 0 1px rgba(255, 255, 255, .07);
+}
+html[data-bs-theme="dark"] .navbar-brand:hover .brand-mark {
+    box-shadow: 0 6px 20px rgba(244, 63, 94, .34), 0 0 0 1px rgba(255, 255, 255, .14);
+}
+
+/* Live SOS beacon pulse inside SVG emblem */
+.brand-mark-svg--live .brand-beacon-halo {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sosBeaconHalo 2.6s cubic-bezier(.22, 1, .36, 1) infinite;
+}
+.navbar-brand:hover .brand-mark-svg--live .brand-beacon-halo {
+    animation-duration: 1.15s;
+}
+@keyframes sosBeaconHalo {
+    0%, 100% { transform: scale(.88); opacity: .20; }
+    45%      { transform: scale(1.32); opacity: .48; }
+    75%      { transform: scale(1.02); opacity: .24; }
+}
+html[data-motion="reduced"] .brand-mark-svg--live .brand-beacon-halo {
+    animation: none;
+}
+
+.auth-brand-row {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
 }
 
 /* ==========================================================================
@@ -3647,7 +3684,7 @@ html[data-theme="forest"] .auth-brand-panel {
     gap: 1rem;
     flex-wrap: wrap;
 }
-.footer-brand { display: flex; align-items: baseline; gap: .75rem; flex-wrap: wrap; }
+.footer-brand { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
 .footer-contacts { display: flex; align-items: center; gap: .6rem .9rem; flex-wrap: wrap; }
 .footer-contacts-label {
     color: #8FA5BC;
@@ -3884,7 +3921,7 @@ html[data-bs-theme="dark"] hr { border-color: var(--c-line) !important; }
     .sos-nav-left { gap: .35rem; }
     .sos-header-actions { gap: .3rem; }
     .brand-wordmark { font-size: .92rem; }
-    .brand-mark { width: 30px; height: 30px; }
+    .soslink-navbar .brand-mark { width: 30px; height: 30px; border-radius: 8px; }
     .pref-controls { gap: .25rem; }
     .btn-icon-sos, .app-sidebar-trigger { width: 32px; height: 32px; }
     .btn-theme-picker {

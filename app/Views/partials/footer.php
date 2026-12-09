@@ -7,8 +7,16 @@ $isAppShell = !empty($isAdmin) || !empty($isUserApp);
         <?php if ($isAppShell): ?>
             <div class="footer-compact-row">
                 <div class="footer-brand">
-                    <span class="footer-wordmark">
-                        <span class="brand-sos">SOS</span><span class="brand-link">LINK</span>
+                    <span class="footer-wordmark d-inline-flex align-items-center gap-2">
+                        <span class="brand-mark brand-mark--xs" aria-hidden="true">
+                            <?php
+                            $brandMarkId = 'footer-compact';
+                            $brandMarkSize = 24;
+                            $brandMarkClass = '';
+                            require __DIR__ . '/brand_mark.php';
+                            ?>
+                        </span>
+                        <span><span class="brand-sos">SOS</span><span class="brand-link">LINK</span></span>
                     </span>
                     <span class="footer-tagline">Help Is Just One Tap Away.</span>
                 </div>
@@ -23,8 +31,16 @@ $isAppShell = !empty($isAdmin) || !empty($isUserApp);
         <?php else: ?>
             <div class="footer-grid">
                 <div class="footer-col-brand">
-                    <div class="footer-wordmark mb-2">
-                        <span class="brand-sos">SOS</span><span class="brand-link">LINK</span>
+                    <div class="footer-wordmark d-inline-flex align-items-center gap-2 mb-2">
+                        <span class="brand-mark brand-mark--sm" aria-hidden="true">
+                            <?php
+                            $brandMarkId = 'footer-full';
+                            $brandMarkSize = 30;
+                            $brandMarkClass = '';
+                            require __DIR__ . '/brand_mark.php';
+                            ?>
+                        </span>
+                        <span><span class="brand-sos">SOS</span><span class="brand-link">LINK</span></span>
                     </div>
                     <p class="footer-tagline mb-3">Help Is Just One Tap Away.</p>
                     <p class="footer-note mb-0">

@@ -1,8 +1,20 @@
 <div class="auth-stage">
     <div class="auth-panel auth-panel--wide" data-animate>
         <div class="auth-panel-head">
-            <div class="section-kicker mb-2">Pendaftaran warga</div>
-            <h1 class="auth-panel-title mb-1">Buat Akun SOSLINK</h1>
+            <div class="auth-brand-row mb-3">
+                <span class="brand-mark brand-mark--lg" aria-hidden="true">
+                    <?php
+                    $brandMarkId = 'auth-register';
+                    $brandMarkSize = 40;
+                    $brandMarkClass = 'brand-mark-svg--live';
+                    require __DIR__ . '/../partials/brand_mark.php';
+                    ?>
+                </span>
+                <div>
+                    <div class="section-kicker mb-0">Pendaftaran warga</div>
+                    <h1 class="auth-panel-title mb-0">Buat Akun SOSLINK</h1>
+                </div>
+            </div>
             <p class="text-muted small mb-0">
                 Catat laporan dengan kode lacak, akses peta rute fasilitas, dan simpan kontak keluarga.
             </p>

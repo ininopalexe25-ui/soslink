@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="512" height="512" fill="none" role="img" aria-label="SOSLINK Brand Mark">
+  <defs>
+    <linearGradient id="sl-bg" x1="8" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#222634"/>
+      <stop offset="54%" stop-color="#12141C"/>
+      <stop offset="100%" stop-color="#090A0E"/>
+    </linearGradient>
+    <radialGradient id="sl-glow" cx="45" cy="48" r="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F43F5E" stop-opacity=".36"/>
+      <stop offset="68%" stop-color="#E11D48" stop-opacity=".10"/>
+      <stop offset="100%" stop-color="#E11D48" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sl-white" x1="15" y1="12" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DFE5F2"/>
+    </linearGradient>
+    <linearGradient id="sl-red" x1="16" y1="26" x2="50" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF5572"/>
+      <stop offset="52%" stop-color="#E11D48"/>
+      <stop offset="100%" stop-color="#BE123C"/>
+    </linearGradient>
+    <linearGradient id="sl-rim" x1="32" y1="1" x2="32" y2="63" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity=".30"/>
+      <stop offset="48%" stop-color="#FFFFFF" stop-opacity=".07"/>
+      <stop offset="100%" stop-color="#FF4764" stop-opacity=".32"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="url(#sl-bg)"/>
+  <rect x="1" y="1" width="62" height="62" rx="16" fill="url(#sl-glow)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="15.5" stroke="url(#sl-rim)" stroke-width="1.2"/>
+  <path d="M35.6 16H26C20.201 16 15.5 20.701 15.5 26.5C15.5 32.299 20.201 37 26 37H30.5"
+        stroke="url(#sl-white)" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16.6 48H38C43.799 48 48.5 43.299 48.5 37.5C48.5 31.701 43.799 27 38 27H33.5"
+        stroke="url(#sl-red)" stroke-width="6.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="46.8" cy="16" r="6.8" fill="#FF4764" fill-opacity=".22"/>
+  <circle cx="46.8" cy="16" r="4.1" fill="#FF4764"/>
+  <circle cx="46.8" cy="16" r="1.65" fill="#FFFFFF"/>
+</svg>
